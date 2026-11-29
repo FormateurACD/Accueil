@@ -697,11 +697,26 @@ body.dark-mode .theme-toggle{background:#263d32;color:#e5eee7;border-color:#5876
   .category-panel{padding:8px 8px 10px!important;margin:8px auto!important}
 }
 
+
+/* Mode Noël activable à la demande */
+.christmas-toggle{position:fixed;top:62px;right:16px;z-index:10000;border:1px solid #b68b35;border-radius:999px;padding:9px 14px;background:#fffaf0;color:#8b1e2d;font-weight:800;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.15);cursor:pointer}
+body.dark-mode .christmas-toggle{background:#263d32;color:#ffe4a8;border-color:#b68b35}
+#christmas-snow{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:9998;pointer-events:none}
+body.christmas-mode #christmas-snow{display:block}
+body.christmas-mode header{border:2px solid rgba(190,35,49,.55);box-shadow:0 12px 35px rgba(130,25,35,.18),0 0 0 4px rgba(210,165,65,.13)}
+body.christmas-mode header:before{content:"✦  🎄  ✦  🔴  ✦  🟡  ✦  🎄  ✦";display:block;margin:0 auto 12px;color:#b51f32;letter-spacing:5px;font-size:18px}
+body.christmas-mode .classes-container,body.christmas-mode .category-panel{border-color:rgba(185,40,52,.35)}
+body.christmas-mode .intro h1,body.christmas-mode .intro h2{ text-decoration-color:#b51f32;text-decoration-thickness:2px}
+@media(max-width:600px){.christmas-toggle{top:52px;right:8px;padding:8px 11px;font-size:12px}body.christmas-mode header:before{font-size:14px;letter-spacing:2px}}
+@media(prefers-reduced-motion:reduce){#christmas-snow{display:none!important}}
+
 </style>
 </head>
 
 <body>
 <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Activer le mode sombre">🌙 Mode sombre</button>
+<button type="button" class="christmas-toggle" id="christmas-toggle" aria-pressed="false">🎄 Mode Noël</button>
+<canvas id="christmas-snow" aria-hidden="true"></canvas>
 <div class="soil-profile-bg" aria-hidden="true">
 <span class="soil-root one"></span><span class="soil-root two"></span><span class="soil-root three"></span>
 <span class="soil-gallery g1"></span><span class="soil-gallery g2"></span>
@@ -1616,5 +1631,48 @@ document.addEventListener("DOMContentLoaded", function() {
  apply();
 })();
 </script>
+
+<script>
+(function christmasMode(){
+ const button=document.getElementById('christmas-toggle');
+ const canvas=document.getElementById('christmas-snow');
+ if(!button||!canvas)return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ let active=false,flakes=[],raf=0,last=0,w=0,h=0,dpr=1;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function resize(){
+  dpr=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  flakes=Array.from({length:Math.min(75,Math.ceil(w/15))},()=>({x:Math.random()*w,y:Math.random()*h,r:1.2+Math.random()*3.2,v:.5+Math.random()*1.25,dr:(Math.random()-.5)*.55}));
+ }
+ function draw(t){
+  if(!active||reduce){raf=0;return;}
+  if(t-last<35){raf=requestAnimationFrame(draw);return;}last=t;
+  ctx.clearRect(0,0,w,h);
+  for(const f of flakes){
+   ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+   ctx.fillStyle='rgba(255,255,255,.82)';ctx.shadowColor='rgba(180,220,255,.55)';ctx.shadowBlur=5;ctx.fill();
+   f.y+=f.v;f.x+=f.dr;
+   if(f.y>h+5){f.y=-5;f.x=Math.random()*w;}
+   if(f.x>w+5)f.x=-5;if(f.x< -5)f.x=w+5;
+  }
+  ctx.shadowBlur=0;raf=requestAnimationFrame(draw);
+ }
+ function setMode(value){
+  active=value;document.body.classList.toggle('christmas-mode',active);
+  button.setAttribute('aria-pressed',String(active));
+  button.textContent=active?'🎄 Désactiver Noël':'🎄 Mode Noël';
+  try{localStorage.setItem('epi-christmas',active?'on':'off');}catch(e){}
+  if(active&&!reduce&&!raf)raf=requestAnimationFrame(draw);
+  if(!active){if(raf)cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,w,h);}
+ }
+ try{active=localStorage.getItem('epi-christmas')==='on';}catch(e){}
+ resize();addEventListener('resize',resize,{passive:true});
+ button.addEventListener('click',()=>setMode(!active));
+ setMode(active);
+})();
+</script>
+
 </body>
 </html>
