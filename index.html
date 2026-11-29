@@ -612,6 +612,15 @@ body.dark-mode .acd-watch-note,body.dark-mode .agri-watch-item,body.dark-mode .a
 body.dark-mode .folder-card,body.dark-mode .category-panel,body.dark-mode .class-panel,body.dark-mode .login-card{color:#e5eee7!important}
 body.dark-mode .folder-card p,body.dark-mode .category-panel p,body.dark-mode .class-panel p,body.dark-mode .login-card p{color:#d2e0d5!important}
 body.dark-mode #youyou-easter-egg{mix-blend-mode:normal!important;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px rgba(185,231,105,.85))!important;background:rgba(255,255,255,.92)!important;border-radius:50%;padding:3px}
+
+/* Petit effet interactif au survol de Youyou */
+#youyou-easter-egg{transition:transform .28s cubic-bezier(.2,.8,.2,1),filter .28s ease;transform-origin:center;will-change:transform}
+#youyou-easter-egg:hover{transform:translateY(-5px) rotate(-9deg) scale(1.16);filter:drop-shadow(0 0 5px rgba(185,231,105,.75)) drop-shadow(0 5px 8px rgba(23,77,53,.28))}
+#youyou-easter-egg:active{transform:scale(.9) rotate(7deg)}
+@media(hover:none){#youyou-easter-egg:hover{transform:none;filter:none}}
+body.dark-mode #youyou-easter-egg:hover{filter:drop-shadow(0 0 6px #dfff9c) drop-shadow(0 0 13px rgba(185,231,105,.95))!important}
+@media(prefers-reduced-motion:reduce){#youyou-easter-egg{transition:none}#youyou-easter-egg:hover,#youyou-easter-egg:active{transform:none}}
+
 body.dark-mode header .logo{background:#fff!important}
 .theme-toggle{position:fixed;top:14px;right:16px;z-index:10000;border:1px solid rgba(38,131,77,.3);border-radius:999px;padding:10px 15px;background:#fff;color:#174d35;font-weight:800;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.15);cursor:pointer}
 body.dark-mode .theme-toggle{background:#263d32;color:#e5eee7;border-color:#58765f}
