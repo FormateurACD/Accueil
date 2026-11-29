@@ -682,6 +682,8 @@ footer .heart {
     document.body.appendChild(overlay);
     const canvas=overlay.querySelector("#yg-canvas"), ctx=canvas.getContext("2d"), label=overlay.querySelector("#yg-score");
     const xBird=88, gravity=.38;
+    const pommeritLogo=new Image();
+    pommeritLogo.src="logo-pommerit.png";
 
     let y=220,v=0,pipes=[],score=0,frame=0,started=false,over=false,raf=0;
 
@@ -690,6 +692,7 @@ footer .heart {
       const sky=ctx.createLinearGradient(0,0,0,500);
       sky.addColorStop(0,"#a8e1f2");sky.addColorStop(1,"#e8f5cf");
       ctx.fillStyle=sky;ctx.fillRect(0,0,360,500);
+      if(pommeritLogo.complete&&pommeritLogo.naturalWidth){ctx.fillStyle="rgba(255,255,255,.92)";ctx.fillRect(258,10,92,58);ctx.drawImage(pommeritLogo,262,13,84,52);}
       ctx.fillStyle="rgba(120,185,79,.9)";ctx.fillRect(0,455,360,45);
       ctx.fillStyle="#57943c";ctx.fillRect(0,455,360,8);
       pipes.forEach(p=>{
