@@ -826,15 +826,16 @@ footer .heart {
         ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(gx,gy+5);ctx.lineTo(gx-2,gy);ctx.moveTo(gx,gy+5);ctx.lineTo(gx+3,gy+1);ctx.stroke();
       }
 
-      // Youyou avec halo, ombre et petite traînée
+      // Youyou : logo d'origine, sans effet ajouté
       const sprite=document.getElementById("youyou-easter-egg");
       if(sprite && sprite.complete && sprite.naturalWidth){
         ctx.save();
-        ctx.globalAlpha=.22;ctx.fillStyle="#fff7b2";ctx.beginPath();ctx.ellipse(xBird-5,y+22,22,7,0,0,Math.PI*2);ctx.fill();
-        ctx.globalAlpha=1;ctx.shadowColor="rgba(18,65,43,.32)";ctx.shadowBlur=13;ctx.shadowOffsetY=5;
-        ctx.translate(xBird,y);ctx.rotate(Math.max(-.38,Math.min(.62,v*.05)));
-        ctx.globalCompositeOperation="multiply";ctx.drawImage(sprite,-28,-28,56,56);
-        ctx.globalCompositeOperation="source-over";ctx.restore();
+        ctx.translate(xBird,y);
+        ctx.rotate(Math.max(-.35,Math.min(.6,v*.045)));
+        ctx.globalCompositeOperation="multiply";
+        ctx.drawImage(sprite,-25,-25,50,50);
+        ctx.globalCompositeOperation="source-over";
+        ctx.restore();
       }
 
       // Score flottant
