@@ -724,12 +724,12 @@ body.christmas-mode #christmas-decor{display:block}
 @keyframes christmasBlink{from{opacity:.55;filter:brightness(.8)}to{opacity:1;filter:brightness(1.35)}}
 .christmas-sleigh{position:absolute;top:13%;left:-360px;white-space:nowrap;font-size:clamp(25px,4vw,44px);filter:drop-shadow(0 4px 3px rgba(0,0,0,.3));animation:sleighFlight 19s linear infinite}
 @keyframes sleighFlight{0%{transform:translateX(0) translateY(0)}45%{transform:translateX(58vw) translateY(-13px)}100%{transform:translateX(calc(100vw + 420px)) translateY(4px)}}
-.christmas-characters{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,2.4vw,30px);padding:0 12px}
+.christmas-characters{position:absolute;left:0;right:0;top:calc(52.5% - 58px);bottom:auto;display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,2.4vw,30px);padding:0 12px}
 .christmas-characters span{display:inline-block;padding:8px 11px;border:1px solid rgba(255,255,255,.7);border-radius:16px;background:rgba(255,250,235,.92);box-shadow:0 4px 14px rgba(0,0,0,.18);color:#773020;font:bold clamp(11px,1.35vw,15px) 'Segoe UI',sans-serif;white-space:nowrap}
 .christmas-characters .xmas-santa,.christmas-characters .xmas-mrs,.christmas-characters .xmas-fouettard{font-size:clamp(12px,1.5vw,16px)}
 .christmas-characters .xmas-gift{font-size:clamp(22px,3vw,34px);padding:2px;background:transparent;border:0;box-shadow:none}
 .christmas-characters .gift-a{transform:rotate(-10deg)}.christmas-characters .gift-b{transform:rotate(8deg)}.christmas-characters .gift-c{transform:rotate(9deg)}.christmas-characters .gift-d{transform:rotate(-8deg)}
-@media(max-width:650px){.christmas-garland{height:48px;padding-top:14px}.christmas-garland span{width:8px;height:12px}.christmas-sleigh{top:12%;font-size:25px}.christmas-characters{bottom:6px;gap:4px;padding:0 4px;flex-wrap:wrap}.christmas-characters span{padding:5px 6px;font-size:10px}.christmas-characters .xmas-gift{font-size:19px;padding:0}.christmas-characters .xmas-santa,.christmas-characters .xmas-mrs,.christmas-characters .xmas-fouettard{font-size:10px}}
+@media(max-width:650px){.christmas-garland{height:48px;padding-top:14px}.christmas-garland span{width:8px;height:12px}.christmas-sleigh{top:12%;font-size:25px}.christmas-characters{top:calc(52.5% - 48px);bottom:auto;gap:4px;padding:0 4px;flex-wrap:wrap}.christmas-characters span{padding:5px 6px;font-size:10px}.christmas-characters .xmas-gift{font-size:19px;padding:0}.christmas-characters .xmas-santa,.christmas-characters .xmas-mrs,.christmas-characters .xmas-fouettard{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.christmas-garland span,.christmas-sleigh{animation:none!important}}
 
 </style>
