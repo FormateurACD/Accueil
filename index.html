@@ -735,6 +735,18 @@ body.christmas-mode #christmas-decor{display:block}
 
 /* Décor de Noël simplifié : suppression des personnages et du traîneau */
 #christmas-decor .christmas-sleigh,#christmas-decor .christmas-characters{display:none!important}
+
+/* Optimisations de fluidité : conserver le rendu en limitant les effets coûteux */
+header,.category-panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(max-width:800px){
+  body.dark-mode .creature{filter:none!important;text-shadow:none!important}
+  body.dark-mode #youyou-easter-egg{filter:none!important}
+  .soil-profile-bg{filter:none!important}
+}
+@media(prefers-reduced-motion:no-preference){
+  .folder-card,.ecophyto-link,.theme-toggle,.christmas-toggle{transition-duration:.15s}
+}
+
 </style>
 </head>
 
@@ -1599,15 +1611,16 @@ document.addEventListener("DOMContentLoaded", function() {
   const canvas=document.getElementById("pommerit-rain");
   if(!canvas) return;
   const ctx=canvas.getContext("2d");
-  let drops=[], raining=false, raf=0;
+  let drops=[], raining=false, raf=0,lastFrame=0;
   function resize(){
-    const dpr=Math.min(window.devicePixelRatio||1,2);
+    const dpr=Math.min(window.devicePixelRatio||1,1.25);
     canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    drops=Array.from({length:Math.min(150,Math.ceil(innerWidth/8))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,len:9+Math.random()*13,speed:5+Math.random()*5}));
+    drops=Array.from({length:Math.min(80,Math.ceil(innerWidth/16))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,len:9+Math.random()*13,speed:5+Math.random()*5}));
   }
-  function animate(){
+  function animate(t){
     if(!raining){raf=0;ctx.clearRect(0,0,innerWidth,innerHeight);return;}
+    if(t-lastFrame<50){raf=requestAnimationFrame(animate);return;}lastFrame=t;
     ctx.clearRect(0,0,innerWidth,innerHeight);
     ctx.strokeStyle="rgba(75,135,180,.42)";ctx.lineWidth=1.2;ctx.lineCap="round";
     ctx.beginPath();
@@ -1670,18 +1683,18 @@ document.addEventListener("DOMContentLoaded", function() {
  let active=false,flakes=[],raf=0,last=0,w=0,h=0,dpr=1;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function resize(){
-  dpr=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;
+  dpr=Math.min(devicePixelRatio||1,1.25);w=innerWidth;h=innerHeight;
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  flakes=Array.from({length:Math.min(75,Math.ceil(w/15))},()=>({x:Math.random()*w,y:Math.random()*h,r:1.2+Math.random()*3.2,v:.5+Math.random()*1.25,dr:(Math.random()-.5)*.55}));
+  flakes=Array.from({length:Math.min(45,Math.ceil(w/25))},()=>({x:Math.random()*w,y:Math.random()*h,r:1.2+Math.random()*3.2,v:.5+Math.random()*1.25,dr:(Math.random()-.5)*.55}));
  }
  function draw(t){
   if(!active||reduce){raf=0;return;}
-  if(t-last<35){raf=requestAnimationFrame(draw);return;}last=t;
+  if(t-last<50){raf=requestAnimationFrame(draw);return;}last=t;
   ctx.clearRect(0,0,w,h);
   for(const f of flakes){
    ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
-   ctx.fillStyle='rgba(255,255,255,.82)';ctx.shadowColor='rgba(180,220,255,.55)';ctx.shadowBlur=5;ctx.fill();
+   ctx.fillStyle='rgba(255,255,255,.82)';ctx.fill();
    f.y+=f.v;f.x+=f.dr;
    if(f.y>h+5){f.y=-5;f.x=Math.random()*w;}
    if(f.x>w+5)f.x=-5;if(f.x< -5)f.x=w+5;
