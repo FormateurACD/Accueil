@@ -1843,7 +1843,7 @@ document.addEventListener("DOMContentLoaded", function() {
   if(!santa)return;
   function pinSanta(){
     const y=window.scrollY||window.pageYOffset||0;
-    santa.style.top=(y+(window.innerWidth<=650?112:Math.max(112,Math.min(155,window.innerHeight*.16))))+'px';
+    santa.style.top=(y+(window.innerWidth<=650?165:Math.max(165,Math.min(205,window.innerHeight*.21))))+'px';
   }
   window.addEventListener('scroll',pinSanta,{passive:true});
   window.addEventListener('resize',pinSanta,{passive:true});
