@@ -651,6 +651,26 @@ body.dark-mode .theme-toggle{background:#263d32;color:#e5eee7;border-color:#5876
   .category-panel .tabs{gap:12px}
 }
 
+
+/* Sélection BTSA / Lycée : dimensions stables, sans saut au clic */
+.classes-container{min-height:340px}
+.category-panel{
+  min-height:220px;
+  padding:16px 22px 22px;
+  margin:16px auto;
+  box-sizing:border-box;
+}
+.category-panel h3{margin:6px 0 18px;font-size:1.4rem}
+.category-panel .tabs{gap:12px;margin-bottom:12px}
+.tab-button{padding:14px 9px;min-height:52px;transform:none!important}
+.tab-button:hover,.tab-button:active{transform:none!important}
+@media(max-width:600px){
+  .classes-container{min-height:300px}
+  .category-panel{min-height:205px;padding:14px 10px 18px;margin:12px auto}
+  .category-panel h3{font-size:1.25rem;margin:5px 0 16px}
+  .tab-button{padding:12px 6px;font-size:14px;min-height:48px}
+}
+
 </style>
 </head>
 
