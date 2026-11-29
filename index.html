@@ -714,6 +714,36 @@ body.christmas-mode .intro h1,body.christmas-mode .intro h2{ text-decoration-col
 /* Décorations festives : guirlandes, personnages, cadeaux et traîneau */
 #christmas-decor{display:none;position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 body.christmas-mode #christmas-decor{display:block}
+/* Père Noël stylisé en CSS 3D */
+.christmas-santa-3d{position:absolute;right:clamp(18px,5vw,76px);top:clamp(105px,23vh,220px);width:150px;height:235px;perspective:700px;z-index:2;filter:drop-shadow(0 13px 12px rgba(0,0,0,.24));animation:santaFloat 4.2s ease-in-out infinite;transform-style:preserve-3d}
+.santa-figure{position:absolute;inset:0;transform-style:preserve-3d;animation:santaTurn 8s ease-in-out infinite}
+.santa-head{position:absolute;z-index:5;left:48px;top:43px;width:57px;height:62px;border-radius:48% 48% 45% 45%;background:linear-gradient(110deg,#f5bd8d 0%,#ffdbb0 48%,#c77d52 100%);box-shadow:inset -7px -3px 0 rgba(111,51,28,.12),3px 5px 8px #0003}
+.santa-hat{position:absolute;z-index:7;left:39px;top:8px;width:78px;height:59px;transform:rotate(-9deg);background:linear-gradient(115deg,#a90e20,#f22d3d 58%,#8c0718);clip-path:polygon(5% 100%,27% 13%,88% 0,74% 100%);border-radius:18px;filter:drop-shadow(3px 4px 3px #0005)}
+.santa-hat:after{content:"";position:absolute;bottom:0;left:0;width:100%;height:13px;border-radius:9px;background:linear-gradient(#fff,#dce5e8)}
+.santa-hat i{position:absolute;right:0;top:-3px;width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d7dce0 75%);box-shadow:2px 3px 5px #0004}
+.santa-head .santa-eye{position:absolute;top:24px;width:5px;height:7px;border-radius:50%;background:#34221b}
+.santa-eye.left{left:16px}.santa-eye.right{right:16px}
+.santa-nose{position:absolute;z-index:3;left:24px;top:32px;width:11px;height:9px;border-radius:50%;background:linear-gradient(135deg,#ffd0a1,#c87954);box-shadow:1px 2px 2px #0003}
+.santa-beard{position:absolute;z-index:2;left:5px;top:34px;width:47px;height:43px;background:linear-gradient(120deg,#fff,#dce3e6);clip-path:polygon(4% 0,96% 0,88% 55%,70% 78%,52% 100%,30% 78%,12% 57%);filter:drop-shadow(1px 3px 2px #0003)}
+.santa-moustache{position:absolute;z-index:4;left:11px;top:34px;width:36px;height:14px;border-radius:50%;background:linear-gradient(#fff,#d8dfe2);clip-path:polygon(0 0,50% 32%,100% 0,85% 78%,56% 100%,43% 100%,15% 78%)}
+.santa-body{position:absolute;z-index:3;left:32px;top:100px;width:87px;height:88px;border-radius:34px 34px 20px 20px;background:linear-gradient(105deg,#970b1c,#e32235 48%,#8c091b);box-shadow:inset -9px -5px 0 #65081755,5px 7px 10px #0003;transform:rotateX(-5deg)}
+.santa-fur{position:absolute;left:0;top:0;width:100%;height:13px;border-radius:20px;background:linear-gradient(#fff,#d9e0e3);box-shadow:0 2px 3px #0003}
+.santa-belt{position:absolute;left:0;top:48px;width:100%;height:12px;background:linear-gradient(#302a28,#090909)}
+.santa-belt i{position:absolute;left:35px;top:-4px;width:18px;height:20px;border:4px solid #e8bd54;border-radius:4px;background:#a57924;box-shadow:0 1px 3px #0006}
+.santa-button{position:absolute;left:44px;top:22px;width:5px;height:5px;border-radius:50%;background:#f5d17b;box-shadow:0 13px #f5d17b}
+.santa-arm{position:absolute;z-index:2;top:111px;width:28px;height:70px;border-radius:18px;background:linear-gradient(100deg,#a90d20,#f02b3b 60%,#820818);box-shadow:3px 5px 7px #0003}
+.santa-arm-left{left:16px;transform:rotate(24deg)}.santa-arm-right{right:7px;transform:rotate(-27deg)}
+.santa-arm:after{content:"";position:absolute;bottom:-3px;left:2px;width:25px;height:13px;border-radius:8px;background:linear-gradient(#fff,#d8dfe2)}
+.santa-arm i{position:absolute;bottom:-14px;left:5px;width:19px;height:20px;border-radius:50%;background:linear-gradient(120deg,#f5bd8d,#c77d52)}
+.santa-leg{position:absolute;z-index:1;top:177px;width:30px;height:36px;border-radius:0 0 12px 12px;background:linear-gradient(90deg,#8c091b,#d71b2c)}
+.santa-leg-left{left:45px}.santa-leg-right{right:42px}
+.santa-boot{position:absolute;z-index:4;top:203px;width:38px;height:20px;border-radius:5px 18px 9px 9px;background:linear-gradient(120deg,#292421,#080808);box-shadow:2px 3px 4px #0005}
+.santa-boot-left{left:36px}.santa-boot-right{right:31px;transform:scaleX(-1)}
+.santa-shadow{position:absolute;left:20px;bottom:0;width:115px;height:15px;border-radius:50%;background:#0004;filter:blur(7px)}
+@keyframes santaFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-11px) rotate(2deg)}}
+@keyframes santaTurn{0%,100%{transform:rotateY(-13deg) rotateX(2deg)}50%{transform:rotateY(13deg) rotateX(-2deg)}}
+@media(max-width:650px){.christmas-santa-3d{right:7px;top:105px;transform:scale(.68);transform-origin:top right;}}
+@media(prefers-reduced-motion:reduce){.christmas-santa-3d,.santa-figure{animation:none!important}}
 .christmas-garland{position:absolute;top:0;left:-2%;width:104%;height:66px;display:flex;justify-content:space-around;align-items:flex-start;padding-top:20px;border-top:4px solid #17633a;border-radius:0 0 50% 50%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
 .christmas-garland:before{content:"";position:absolute;top:0;left:0;width:100%;height:32px;border-bottom:3px solid #17633a;border-radius:0 0 50% 50%}
 .christmas-garland span{position:relative;z-index:1;display:block;width:11px;height:17px;border-radius:50% 50% 45% 45%;background:#ffdf55;box-shadow:0 0 11px 4px currentColor;animation:christmasBlink 1.15s infinite alternate}
@@ -766,6 +796,17 @@ body.dark-mode .folder-card:first-child:before{background:linear-gradient(120deg
 <canvas id="christmas-snow" aria-hidden="true"></canvas>
 <div id="christmas-decor" aria-hidden="true">
   <div class="christmas-garland"><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span></div>
+  <div class="christmas-santa-3d" id="christmas-santa-3d" role="img" aria-label="Père Noël en trois dimensions">
+    <div class="santa-shadow"></div>
+    <div class="santa-figure">
+      <div class="santa-hat"><i></i><b></b></div>
+      <div class="santa-head"><i class="santa-eye left"></i><i class="santa-eye right"></i><i class="santa-nose"></i><div class="santa-beard"></div><div class="santa-moustache"></div></div>
+      <div class="santa-body"><div class="santa-fur"></div><div class="santa-belt"><i></i></div><div class="santa-button"></div></div>
+      <div class="santa-arm santa-arm-left"><i></i></div><div class="santa-arm santa-arm-right"><i></i></div>
+      <div class="santa-leg santa-leg-left"></div><div class="santa-leg santa-leg-right"></div>
+      <div class="santa-boot santa-boot-left"></div><div class="santa-boot santa-boot-right"></div>
+    </div>
+  </div>
 
 </div>
 <div class="soil-profile-bg" aria-hidden="true">
