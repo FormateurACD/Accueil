@@ -159,6 +159,11 @@ header {
 .logo-container {
     margin-bottom: 15px;
 }
+.logo-weather-row{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}
+.logo-weather-row .logo{flex:0 0 auto}
+.pommerit-weather{margin:0}
+.pommerit-weather-source{font-size:10px;color:#637d89;text-decoration:underline;margin-top:2px}
+@media(max-width:600px){.logo-weather-row{gap:12px}.logo-weather-row .logo{width:88px;height:88px}.pommerit-weather{gap:7px}}
 
 .logo {
     width: 115px;
@@ -596,12 +601,21 @@ footer .heart {
     <header>
 
 
-        <div class="logo-container">
+        <div class="logo-container logo-weather-row">
             <img
                 src="logo-pommerit.png"
                 alt="Logo de l'établissement"
                 class="logo"
             >
+            <div class="pommerit-weather" id="pommerit-weather-indicator" role="status" aria-live="polite">
+                <span class="pommerit-weather-icon" id="pommerit-weather-icon" aria-hidden="true">🌤️</span>
+                <span class="pommerit-weather-temp" id="pommerit-weather-temp">--°C</span>
+                <span class="pommerit-weather-detail">
+                    <span class="pommerit-weather-place">Pommerit-Jaudy</span>
+                    <span class="pommerit-weather-description" id="pommerit-weather-description">Météo en chargement…</span>
+                    <a class="pommerit-weather-source" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Source : Open-Meteo</a>
+                </span>
+            </div>
         </div>
 
         <h1>
@@ -631,14 +645,7 @@ footer .heart {
             <span class="live-clock-time" id="liveClockTime">--:--:--</span>
             <span class="live-clock-date" id="liveClockDate">Chargement de la date…</span>
         </div>
-        <div class="pommerit-weather" id="pommerit-weather-indicator" role="status" aria-live="polite">
-            <span class="pommerit-weather-icon" id="pommerit-weather-icon" aria-hidden="true">🌤️</span>
-            <span class="pommerit-weather-temp" id="pommerit-weather-temp">--°C</span>
-            <span class="pommerit-weather-detail">
-                <span class="pommerit-weather-place">Pommerit-Jaudy</span>
-                <span class="pommerit-weather-description" id="pommerit-weather-description">Météo en chargement…</span>
-            </span>
-        </div>
+
 
     </header>
 
