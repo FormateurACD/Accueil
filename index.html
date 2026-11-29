@@ -693,7 +693,9 @@ footer .heart {
       const sprite=document.getElementById("youyou-easter-egg");
       if(sprite && sprite.complete && sprite.naturalWidth){
         ctx.save();ctx.translate(xBird,y);ctx.rotate(Math.max(-.35,Math.min(.6,v*.045)));
-        ctx.drawImage(sprite,-25,-25,50,50);ctx.restore();
+        ctx.globalCompositeOperation="multiply";
+        ctx.drawImage(sprite,-25,-25,50,50);
+        ctx.globalCompositeOperation="source-over";ctx.restore();
       }
       if(!started&&!over){ctx.fillStyle="#174d35";ctx.font="bold 20px Arial";ctx.textAlign="center";ctx.fillText("Tape pour commencer !",180,260);}
       if(over){ctx.fillStyle="rgba(13,40,25,.75)";ctx.fillRect(25,190,310,105);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 27px Arial";ctx.fillText("Oups !",180,232);ctx.font="16px Arial";ctx.fillText("Score : "+score+" — Tape pour rejouer",180,265);}
