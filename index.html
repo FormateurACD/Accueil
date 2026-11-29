@@ -733,30 +733,8 @@ body.christmas-mode #christmas-decor{display:block}
 @media(prefers-reduced-motion:reduce){.christmas-garland span,.christmas-sleigh{animation:none!important}}
 
 
-/* Personnages de Noël illustrés : ils saluent sans bandeau d'émojis */
-.christmas-characters{top:calc(52.5% - 78px);gap:clamp(22px,5vw,68px);align-items:flex-end}
-.xmas-person{position:relative;width:clamp(72px,8vw,104px);height:116px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;color:#fff;font:700 11px 'Segoe UI',sans-serif;text-shadow:0 1px 3px #333;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25));animation:xmasBob 2.2s ease-in-out infinite}
-.xmas-person .face{position:absolute;top:31px;z-index:3;width:34px;height:34px;border-radius:50%;background:#ffd4ad;color:#653b2a;text-shadow:none;text-align:center;line-height:34px;font-size:14px}
-.xmas-person .hat{position:absolute;top:13px;z-index:4;width:43px;height:22px;border-radius:25px 25px 4px 4px;background:#c92335;border-top:8px solid #fff}
-.xmas-person .hat:after{content:"";position:absolute;right:-5px;top:-15px;width:11px;height:11px;border-radius:50%;background:#fff}
-.xmas-person .body{position:absolute;bottom:0;width:74px;height:48px;border-radius:25px 25px 8px 8px;background:#b51f32;text-align:center;padding-top:29px;box-sizing:border-box}
-.xmas-person .beard{position:absolute;z-index:4;top:52px;width:28px;height:21px;background:#fff;border-radius:4px 4px 16px 16px}
-.xmas-person .hair{position:absolute;top:29px;width:43px;height:38px;border-radius:50%;background:#f4eee1}
-.xmas-person.mrs .face{top:34px}.xmas-person.mrs .hat{background:#26764b}
-.xmas-person.mrs .body{background:#26764b}
-.xmas-person.fouettard .hat,.xmas-person.fouettard .body{background:#303943}
-.xmas-person.fouettard .beard{background:#51443b}
-.xmas-person .wave-arm{position:absolute;z-index:5;right:-1px;top:48px;width:31px;height:9px;border-radius:8px;background:#ffd4ad;transform-origin:5px 5px;animation:xmasWave .65s ease-in-out infinite alternate}
-.xmas-person .wave-arm:after{content:"";position:absolute;right:-3px;top:-5px;width:12px;height:14px;border-radius:50%;background:#ffd4ad}
-@keyframes xmasWave{from{transform:rotate(-38deg)}to{transform:rotate(42deg)}}
-@keyframes xmasBob{0%,100%{translate:0 0}50%{translate:0 -5px}}
-.xmas-gifts{display:flex;gap:3px;align-items:flex-end;padding-bottom:3px}
-.xmas-gifts i{display:block;width:19px;height:19px;background:#c92335;border:2px solid #fff2d5;position:relative}
-.xmas-gifts i:nth-child(2){height:26px;background:#26764b}
-.xmas-gifts i:after{content:"";position:absolute;left:7px;top:-2px;height:100%;width:4px;background:#f4d36a}
-@media(max-width:650px){.christmas-characters{top:calc(52.5% - 66px);gap:9px;flex-wrap:nowrap}.xmas-person{width:62px;height:94px}.xmas-person .body{width:59px;height:39px;font-size:9px;padding-top:23px}.xmas-person .wave-arm{right:-5px;top:43px}.xmas-gifts i{width:13px;height:15px}.xmas-gifts i:nth-child(2){height:20px}}
-@media(prefers-reduced-motion:reduce){.xmas-person,.xmas-person .wave-arm{animation:none!important}}
-
+/* Décor de Noël simplifié : suppression des personnages et du traîneau */
+#christmas-decor .christmas-sleigh,#christmas-decor .christmas-characters{display:none!important}
 </style>
 </head>
 
@@ -766,9 +744,7 @@ body.christmas-mode #christmas-decor{display:block}
 <canvas id="christmas-snow" aria-hidden="true"></canvas>
 <div id="christmas-decor" aria-hidden="true">
   <div class="christmas-garland"><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span></div>
-  <div class="christmas-sleigh">🦌　🦌　🦌　🛷🎅</div>
-  <div class="christmas-characters">
-    <div class="xmas-person santa"><span class="hat"></span><span class="face">•ᴗ•</span><span class="beard"></span><span class="body">Père Noël</span><span class="wave-arm"></span></div>
+
     <div class="xmas-person mrs"><span class="hat"></span><span class="face">•ᴗ•</span><span class="hair"></span><span class="body">Mère Noël</span><span class="wave-arm"></span></div>
     <div class="xmas-person fouettard"><span class="hat"></span><span class="face">•ᴗ•</span><span class="beard"></span><span class="body">Père Fouettard</span><span class="wave-arm"></span></div>
     <div class="xmas-gifts"><i></i><i></i><i></i></div>
