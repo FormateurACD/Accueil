@@ -675,8 +675,52 @@ footer .heart {
 (function initYouyouGame() {
   const bird = document.getElementById("youyou-easter-egg");
   if (!bird) return;
-  let clicks = 0;
-  bird.addEventListener("click", () => { clicks++; if (clicks >= 3) { clicks = 0; openGame(); } });
+  let clicks = 0, launching = false;
+  bird.addEventListener("click", () => {
+    if (launching) return;
+    clicks++;
+    if (clicks >= 3) {
+      clicks = 0;
+      launching = true;
+      playYouyouExplosion();
+    }
+  });
+
+  function playYouyouExplosion() {
+    const rect = bird.getBoundingClientRect();
+    const burst = document.createElement("div");
+    burst.setAttribute("aria-hidden", "true");
+    burst.style.cssText = `position:fixed;z-index:100000;left:${rect.left + rect.width/2}px;top:${rect.top + rect.height/2}px;width:0;height:0;pointer-events:none`;
+    const style = document.createElement("style");
+    style.textContent = `
+      @keyframes youyou-grow-burst {
+        0% { transform:translate(-50%,-50%) scale(1) rotate(0); opacity:1; }
+        58% { transform:translate(-50%,-50%) scale(4.5) rotate(-12deg); opacity:1; }
+        78% { transform:translate(-50%,-50%) scale(5.2) rotate(12deg); opacity:.95; }
+        100% { transform:translate(-50%,-50%) scale(.15) rotate(35deg); opacity:0; }
+      }
+      @keyframes youyou-feather {
+        from { transform:translate(-50%,-50%) rotate(var(--angle)) translateX(0) scale(1); opacity:1; }
+        to { transform:translate(-50%,-50%) rotate(var(--angle)) translateX(var(--distance)) scale(.15); opacity:0; }
+      }`;
+    document.head.appendChild(style);
+    const clone = bird.cloneNode(true);
+    clone.removeAttribute("id");
+    clone.style.cssText = "position:absolute;width:58px;height:58px;left:0;top:0;object-fit:contain;filter:none;mix-blend-mode:normal;animation:youyou-grow-burst .82s cubic-bezier(.2,.8,.25,1) forwards";
+    burst.appendChild(clone);
+    for (let n=0;n<12;n++) {
+      const feather=document.createElement("i");
+      feather.style.cssText=`position:absolute;left:0;top:0;width:8px;height:13px;border-radius:80% 10% 80% 10%;background:${["#e33b26","#f2c230","#188b55","#1689a7"][n%4]};--angle:${n*30}deg;--distance:${55+(n%3)*16}px;animation:youyou-feather .55s ease-out .48s forwards`;
+      burst.appendChild(feather);
+    }
+    document.body.appendChild(burst);
+    setTimeout(() => {
+      burst.remove();
+      style.remove();
+      launching = false;
+      openGame();
+    }, 900);
+  }
 
   function openGame() {
     if (document.getElementById("youyou-game-overlay")) return;
