@@ -690,11 +690,11 @@ footer .heart {
       ctx.fillStyle="#fff";ctx.globalAlpha=.75;[[55,75],[245,120],[160,35]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(a,b,17,0,7);ctx.arc(a+18,b-5,21,0,7);ctx.arc(a+38,b,15,0,7);ctx.fill();});ctx.globalAlpha=1;
       ctx.fillStyle="#78b94f";ctx.fillRect(0,455,360,45);ctx.fillStyle="#57943c";ctx.fillRect(0,455,360,8);
       pipes.forEach(p=>{ctx.fillStyle="#31934c";ctx.fillRect(p.x,0,48,p.top);ctx.fillRect(p.x-5,p.top-18,58,18);ctx.fillRect(p.x,p.bottom,48,500-p.bottom);ctx.fillRect(p.x-5,p.bottom,58,18);});
-      ctx.save();ctx.translate(xBird,y);ctx.rotate(Math.max(-.35,Math.min(.6,v*.045)));
-      ctx.fillStyle="#e9b52e";ctx.beginPath();ctx.ellipse(0,0,17,13,0,0,7);ctx.fill();
-      ctx.fillStyle="#4a9b45";ctx.beginPath();ctx.ellipse(-5,-5,13,9,-.4,0,7);ctx.fill();
-      ctx.fillStyle="#27352a";ctx.beginPath();ctx.arc(10,-7,2.4,0,7);ctx.fill();
-      ctx.fillStyle="#df7d27";ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(25,4);ctx.lineTo(15,7);ctx.fill();ctx.restore();
+      const sprite=document.getElementById("youyou-easter-egg");
+      if(sprite && sprite.complete && sprite.naturalWidth){
+        ctx.save();ctx.translate(xBird,y);ctx.rotate(Math.max(-.35,Math.min(.6,v*.045)));
+        ctx.drawImage(sprite,-25,-25,50,50);ctx.restore();
+      }
       if(!started&&!over){ctx.fillStyle="#174d35";ctx.font="bold 20px Arial";ctx.textAlign="center";ctx.fillText("Tape pour commencer !",180,260);}
       if(over){ctx.fillStyle="rgba(13,40,25,.75)";ctx.fillRect(25,190,310,105);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 27px Arial";ctx.fillText("Oups !",180,232);ctx.font="16px Arial";ctx.fillText("Score : "+score+" — Tape pour rejouer",180,265);}
     }
