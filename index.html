@@ -1053,12 +1053,11 @@ function stopGameZoom(e){if(e.cancelable)e.preventDefault();}overlay.addEventLis
 .santa-shadow{left:18px;width:140px;height:17px;background:#0006;filter:blur(8px)}
 @media(max-width:650px){.christmas-santa-3d{right:7px;top:105px;transform:scale(.68);transform-origin:top right}}
 
-/* Père Noël fixé au viewport, hors du conteneur décoratif pour ne jamais défiler avec la page */
-#christmas-santa-3d{display:none;position:fixed!important;top:clamp(112px,16vh,155px)!important;right:clamp(12px,4vw,58px)!important;left:auto!important;bottom:auto!important;z-index:100!important;pointer-events:none!important;animation:santaFloatFixed 4.2s ease-in-out infinite!important;transform-style:preserve-3d}
+/* Père Noël maintenu en haut de la fenêtre, y compris sur les navigateurs mobiles */
+#christmas-santa-3d{display:none;position:absolute!important;top:0!important;right:clamp(12px,4vw,58px)!important;left:auto!important;bottom:auto!important;z-index:100!important;pointer-events:none!important;animation:santaFloat 4.2s ease-in-out infinite!important;transform-style:preserve-3d;will-change:top}
 body.christmas-mode #christmas-santa-3d{display:block!important}
 #christmas-santa-3d .santa-figure{animation:santaTurn 8s ease-in-out infinite!important;transform-style:preserve-3d}
-@keyframes santaFloatFixed{0%,100%{margin-top:0}50%{margin-top:-9px}}
-@media(max-width:650px){#christmas-santa-3d{top:112px!important;right:7px!important;transform:scale(.68)!important;transform-origin:top right!important}}
+@media(max-width:650px){#christmas-santa-3d{right:7px!important;transform:scale(.68)!important;transform-origin:top right!important}}
 
 /* Expression chaleureuse : Père Noël doux et souriant */
 .christmas-santa-3d{filter:drop-shadow(0 9px 9px rgba(0,0,0,.18))}
@@ -1837,5 +1836,23 @@ document.addEventListener("DOMContentLoaded", function() {
 })();
 </script>
 
+<script>
+/* Positionnement robuste du Père Noël : suit le haut du viewport même sur iOS */
+(function(){
+  const santa=document.getElementById('christmas-santa-3d');
+  if(!santa)return;
+  function pinSanta(){
+    const y=window.scrollY||window.pageYOffset||0;
+    santa.style.top=(y+(window.innerWidth<=650?112:Math.max(112,Math.min(155,window.innerHeight*.16))))+'px';
+  }
+  window.addEventListener('scroll',pinSanta,{passive:true});
+  window.addEventListener('resize',pinSanta,{passive:true});
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('scroll',pinSanta,{passive:true});
+    window.visualViewport.addEventListener('resize',pinSanta,{passive:true});
+  }
+  pinSanta();
+})();
+</script>
 </body>
 </html>
