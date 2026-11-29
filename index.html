@@ -753,7 +753,8 @@ footer .heart {
     overlay.innerHTML = `<div style="position:relative;width:min(100%,390px);text-align:center;background:#f5f8e9;border:3px solid #b9d88a;border-radius:22px;padding:14px">
       <button id="yg-close" aria-label="Fermer" style="position:absolute;right:9px;top:8px;border:0;border-radius:50%;width:34px;height:34px;font-size:22px;cursor:pointer">×</button>
       <h2 style="color:#174d35;margin:3px 30px 5px">Youyou Volant</h2>
-      <p style="font-size:13px;margin:0 0 10px;color:#526b55">Tape sur le jeu ou appuie sur Espace pour voler !</p>
+      <p style="font-size:13px;margin:0 0 5px;color:#526b55">Tape sur le jeu ou appuie sur Espace pour voler !</p>
+      <p id="yg-weather-label" style="font-size:11px;margin:0 0 9px;color:#526b55">Chargement du ciel local…</p>
       <canvas id="yg-canvas" width="360" height="500" style="display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:14px;touch-action:manipulation"></canvas>
       <p id="yg-loss-message" style="display:none;margin:10px 0 4px;color:#a52a2a;font-weight:900;font-size:20px">Tu a perdu, va réviser maintenant</p>
       <img id="yg-loss-gif" src="youyou-stop.gif" alt="Panneau stop animé" style="display:none;width:110px;height:110px;object-fit:contain;margin:4px auto 0">
@@ -761,10 +762,24 @@ footer .heart {
     document.body.appendChild(overlay);
     const canvas=overlay.querySelector("#yg-canvas"), ctx=canvas.getContext("2d"), label=overlay.querySelector("#yg-score");
     const xBird=88, gravity=.38;
+    const lossGif=overlay.querySelector("#yg-loss-gif");
+    lossGif.addEventListener("load",()=>{if(lossGif.dataset.stilled)return;try{const still=document.createElement("canvas");still.width=lossGif.naturalWidth||110;still.height=lossGif.naturalHeight||110;still.getContext("2d").drawImage(lossGif,0,0,still.width,still.height);still.id="yg-loss-gif";still.setAttribute("aria-label","Panneau stop");still.style.cssText=lossGif.style.cssText;lossGif.replaceWith(still);}catch(e){}},{once:true});
+    let isNight=false,isRainy=false;
+    const weatherLabel=overlay.querySelector("#yg-weather-label");
+    function updateLocalConditions(){
+      const hour=new Date().getHours();isNight=hour<7||hour>=20;
+      const url="https://api.open-meteo.com/v1/forecast?latitude=48.742&longitude=-3.251&current=precipitation,rain,showers,weather_code&timezone=Europe%2FParis";
+      fetch(url).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
+        const q=data.current||{},code=Number(q.weather_code)||0;
+        isRainy=Number(q.rain||0)+Number(q.showers||0)+Number(q.precipitation||0)>.1||[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code);
+        weatherLabel.textContent=(isNight?"🌙 Nuit":"☀️ Jour")+" · "+(isRainy?"🌧️ Pluie":"Sans pluie")+" · Pommerit-Jaudy";
+      }).catch(()=>{weatherLabel.textContent=(isNight?"🌙 Mode nuit":"☀️ Mode jour")+" · Météo indisponible";});
+    }
+    updateLocalConditions();const conditionTimer=setInterval(updateLocalConditions,600000);
     const pommeritLogo=new Image();
     pommeritLogo.src="logo-pommerit.png";
 
-    let y=220,v=0,pipes=[],score=0,frame=0,started=false,over=false,raf=0;
+    let y=220,v=0,pipes=[],score=0,frame=0,spawnClock=0,started=false,over=false,raf=0,lastTime=0,rainDrops=Array.from({length:42},()=>({x:Math.random()*360,y:Math.random()*500,length:8+Math.random()*10,speed:2+Math.random()*2}));
 
     function draw(){
       const W=360,H=500;
@@ -772,25 +787,26 @@ footer .heart {
 
       // Ciel lumineux et profondeur atmosphérique
       const sky=ctx.createLinearGradient(0,0,0,H);
-      sky.addColorStop(0,"#62b9df");sky.addColorStop(.58,"#b8e6e9");sky.addColorStop(1,"#f5edc7");
+      if(isNight){sky.addColorStop(0,"#101d45");sky.addColorStop(.58,"#263d68");sky.addColorStop(1,"#66738a");}
+      else{sky.addColorStop(0,"#62b9df");sky.addColorStop(.58,"#b8e6e9");sky.addColorStop(1,"#f5edc7");}
       ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-      const sun=ctx.createRadialGradient(285,82,5,285,82,62);
+      if(!isNight){const sun=ctx.createRadialGradient(285,82,5,285,82,62);
       sun.addColorStop(0,"rgba(255,255,214,.95)");sun.addColorStop(1,"rgba(255,255,214,0)");
       ctx.fillStyle=sun;ctx.fillRect(215,12,145,145);
-      ctx.fillStyle="#fff4b0";ctx.beginPath();ctx.arc(285,82,20,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#fff4b0";ctx.beginPath();ctx.arc(285,82,20,0,Math.PI*2);ctx.fill();}else{ctx.fillStyle="#f5f0cf";ctx.beginPath();ctx.arc(285,82,19,0,Math.PI*2);ctx.fill();for(let n=0;n<28;n++){const sx=(n*83+21)%350,sy=(n*47+17)%270;ctx.fillStyle="rgba(255,255,220,.75)";ctx.fillRect(sx,sy,2,2);}}
 
       // Nuages doux
       function cloud(cx,cy,scale){
         ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);
-        ctx.fillStyle="rgba(255,255,255,.78)";
+        ctx.fillStyle=isNight?"rgba(183,198,222,.32)":"rgba(255,255,255,.78)";
         ctx.beginPath();ctx.arc(0,8,17,0,Math.PI*2);ctx.arc(18,0,22,0,Math.PI*2);ctx.arc(40,9,16,0,Math.PI*2);ctx.fill();
         ctx.restore();
       }
       cloud(45,88,.8);cloud(175,155,.58);cloud(315,220,.72);
 
       // Paysage vallonné en plusieurs plans
-      ctx.fillStyle="#a5ce8a";ctx.beginPath();ctx.moveTo(0,315);ctx.quadraticCurveTo(85,240,165,310);ctx.quadraticCurveTo(255,225,360,300);ctx.lineTo(360,500);ctx.lineTo(0,500);ctx.fill();
-      ctx.fillStyle="#78b875";ctx.beginPath();ctx.moveTo(0,370);ctx.quadraticCurveTo(90,292,190,365);ctx.quadraticCurveTo(280,300,360,355);ctx.lineTo(360,500);ctx.lineTo(0,500);ctx.fill();
+      ctx.fillStyle=isNight?"#526b67":"#a5ce8a";ctx.beginPath();ctx.moveTo(0,315);ctx.quadraticCurveTo(85,240,165,310);ctx.quadraticCurveTo(255,225,360,300);ctx.lineTo(360,500);ctx.lineTo(0,500);ctx.fill();
+      ctx.fillStyle=isNight?"#344f4c":"#78b875";ctx.beginPath();ctx.moveTo(0,370);ctx.quadraticCurveTo(90,292,190,365);ctx.quadraticCurveTo(280,300,360,355);ctx.lineTo(360,500);ctx.lineTo(0,500);ctx.fill();
 
       if(pommeritLogo.complete&&pommeritLogo.naturalWidth){
         ctx.save();ctx.shadowColor="rgba(24,66,42,.18)";ctx.shadowBlur=10;ctx.shadowOffsetY=3;
@@ -821,7 +837,7 @@ footer .heart {
       // Sol, herbe et petites fleurs
       const ground=ctx.createLinearGradient(0,452,0,500);ground.addColorStop(0,"#75b84e");ground.addColorStop(1,"#397d3e");
       ctx.fillStyle=ground;ctx.fillRect(0,455,W,45);
-      ctx.fillStyle="#a5d76b";ctx.fillRect(0,455,W,5);
+      ctx.fillStyle=isNight?"#476b49":"#a5d76b";ctx.fillRect(0,455,W,5);
       for(let i=0;i<42;i++){
         const gx=(i*47+13)%W,gy=466+(i*19)%29;
         ctx.strokeStyle=i%3===0?"rgba(255,239,153,.8)":"rgba(28,92,42,.35)";
@@ -829,23 +845,19 @@ footer .heart {
       }
 
       // Youyou : logo d'origine, sans effet ajouté
-      const sprite=document.getElementById("youyou-easter-egg");
-      if(sprite && sprite.complete && sprite.naturalWidth){
-        ctx.save();
-        ctx.translate(xBird,y);
-        ctx.rotate(Math.max(-.35,Math.min(.6,v*.045)));
-        ctx.globalCompositeOperation="multiply";
-        ctx.drawImage(sprite,-25,-25,50,50);
-        ctx.globalCompositeOperation="source-over";
-        ctx.restore();
-      }
-
-      // Score flottant
-      ctx.save();ctx.fillStyle="rgba(17,70,48,.78)";ctx.beginPath();ctx.roundRect(12,12,82,34,17);ctx.fill();
-      ctx.fillStyle="#fff";ctx.font="bold 17px Arial";ctx.textAlign="left";ctx.fillText("★ "+score,25,35);ctx.restore();
-
-      if(!started&&!over){
-        ctx.fillStyle="rgba(12,55,39,.72)";ctx.beginPath();ctx.roundRect(35,205,290,76,16);ctx.fill();
+      const sprite=document.getElementById("youyou-eas    function step(timestamp){
+      if(!started||over){raf=0;return;}
+      if(!lastTime)lastTime=timestamp;
+      const dt=Math.min(2.5,Math.max(.5,(timestamp-lastTime)/(1000/60)));lastTime=timestamp;
+      frame+=dt;spawnClock+=dt;v+=gravity*dt;y+=v*dt;
+      if(spawnClock>=92){spawnClock-=92;const top=65+Math.random()*190;pipes.push({x:370,top,bottom:top+142,passed:false});}
+      pipes.forEach(p=>{p.x-=2.35*dt;if(!p.passed&&p.x+48<xBird){p.passed=true;score++;label.textContent='Score : '+score;}if(xBird+12>p.x&&xBird-12<p.x+48&&(y-10<p.top||y+10>p.bottom))over=true;});
+      pipes=pipes.filter(p=>p.x>-65);if(y<8||y>445)over=true;
+      if(isRainy)rainDrops.forEach(d=>{d.x-=.8*dt;d.y+=d.speed*dt;if(d.y>500){d.y=-15;d.x=Math.random()*360;}if(d.x<0)d.x=360;});
+      draw();if(over){overlay.querySelector('#yg-loss-message').style.display='block';overlay.querySelector('#yg-loss-gif').style.display='block';}
+      if(!over)raf=requestAnimationFrame(step);else raf=0;
+    }
+,290,76,16);ctx.fill();
         ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 20px Arial";ctx.fillText("Prêt à décoller ?",180,235);
         ctx.font="14px Arial";ctx.fillText("Tape pour faire battre les ailes",180,259);
       }
@@ -858,7 +870,7 @@ footer .heart {
       }
     }
     function reset(){
-      cancelAnimationFrame(raf);raf=0;y=220;v=0;pipes=[];score=0;frame=0;started=false;over=false;
+      cancelAnimationFrame(raf);raf=0;y=220;v=0;pipes=[];score=0;frame=0;spawnClock=0;lastTime=0;started=false;over=false;
       label.textContent="Score : 0";overlay.querySelector("#yg-loss-message").style.display="none";overlay.querySelector("#yg-loss-gif").style.display="none";draw();
     }
     function step(){
@@ -879,7 +891,7 @@ footer .heart {
     function flap(){
       if(over)reset();
       started=true;v=-6.8;
-      if(!raf)raf=requestAnimationFrame(step);
+      if(!raf){lastTime=0;raf=requestAnimationFrame(step);}
       draw();
     }
     function key(e){
@@ -887,7 +899,7 @@ footer .heart {
       if(e.code==="Escape")close();
     }
     function close(){
-      cancelAnimationFrame(raf);document.removeEventListener("keydown",key);overlay.remove();
+      cancelAnimationFrame(raf);clearInterval(conditionTimer);document.removeEventListener("keydown",key);overlay.remove();
     }
     canvas.addEventListener("pointerdown",flap);
     overlay.querySelector("#yg-close").addEventListener("click",close);
