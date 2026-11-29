@@ -710,6 +710,28 @@ body.christmas-mode .intro h1,body.christmas-mode .intro h2{ text-decoration-col
 @media(max-width:600px){.christmas-toggle{top:52px;right:8px;padding:8px 11px;font-size:12px}body.christmas-mode header:before{font-size:14px;letter-spacing:2px}}
 @media(prefers-reduced-motion:reduce){#christmas-snow{display:none!important}}
 
+
+/* Décorations festives : guirlandes, personnages, cadeaux et traîneau */
+#christmas-decor{display:none;position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+body.christmas-mode #christmas-decor{display:block}
+.christmas-garland{position:absolute;top:0;left:-2%;width:104%;height:66px;display:flex;justify-content:space-around;align-items:flex-start;padding-top:20px;border-top:4px solid #17633a;border-radius:0 0 50% 50%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.christmas-garland:before{content:"";position:absolute;top:0;left:0;width:100%;height:32px;border-bottom:3px solid #17633a;border-radius:0 0 50% 50%}
+.christmas-garland span{position:relative;z-index:1;display:block;width:11px;height:17px;border-radius:50% 50% 45% 45%;background:#ffdf55;box-shadow:0 0 11px 4px currentColor;animation:christmasBlink 1.15s infinite alternate}
+.christmas-garland span:nth-child(4n+1){color:#ff4055;background:#ff4055}
+.christmas-garland span:nth-child(4n+2){color:#ffe45c;background:#ffe45c;animation-delay:.25s}
+.christmas-garland span:nth-child(4n+3){color:#53e88b;background:#53e88b;animation-delay:.5s}
+.christmas-garland span:nth-child(4n){color:#53caff;background:#53caff;animation-delay:.75s}
+@keyframes christmasBlink{from{opacity:.55;filter:brightness(.8)}to{opacity:1;filter:brightness(1.35)}}
+.christmas-sleigh{position:absolute;top:13%;left:-360px;white-space:nowrap;font-size:clamp(25px,4vw,44px);filter:drop-shadow(0 4px 3px rgba(0,0,0,.3));animation:sleighFlight 19s linear infinite}
+@keyframes sleighFlight{0%{transform:translateX(0) translateY(0)}45%{transform:translateX(58vw) translateY(-13px)}100%{transform:translateX(calc(100vw + 420px)) translateY(4px)}}
+.christmas-characters{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,2.4vw,30px);padding:0 12px}
+.christmas-characters span{display:inline-block;padding:8px 11px;border:1px solid rgba(255,255,255,.7);border-radius:16px;background:rgba(255,250,235,.92);box-shadow:0 4px 14px rgba(0,0,0,.18);color:#773020;font:bold clamp(11px,1.35vw,15px) 'Segoe UI',sans-serif;white-space:nowrap}
+.christmas-characters .xmas-santa,.christmas-characters .xmas-mrs,.christmas-characters .xmas-fouettard{font-size:clamp(12px,1.5vw,16px)}
+.christmas-characters .xmas-gift{font-size:clamp(22px,3vw,34px);padding:2px;background:transparent;border:0;box-shadow:none}
+.christmas-characters .gift-a{transform:rotate(-10deg)}.christmas-characters .gift-b{transform:rotate(8deg)}.christmas-characters .gift-c{transform:rotate(9deg)}.christmas-characters .gift-d{transform:rotate(-8deg)}
+@media(max-width:650px){.christmas-garland{height:48px;padding-top:14px}.christmas-garland span{width:8px;height:12px}.christmas-sleigh{top:12%;font-size:25px}.christmas-characters{bottom:6px;gap:4px;padding:0 4px;flex-wrap:wrap}.christmas-characters span{padding:5px 6px;font-size:10px}.christmas-characters .xmas-gift{font-size:19px;padding:0}.christmas-characters .xmas-santa,.christmas-characters .xmas-mrs,.christmas-characters .xmas-fouettard{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.christmas-garland span,.christmas-sleigh{animation:none!important}}
+
 </style>
 </head>
 
@@ -717,6 +739,11 @@ body.christmas-mode .intro h1,body.christmas-mode .intro h2{ text-decoration-col
 <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Activer le mode sombre">🌙 Mode sombre</button>
 <button type="button" class="christmas-toggle" id="christmas-toggle" aria-pressed="false">🎄 Mode Noël</button>
 <canvas id="christmas-snow" aria-hidden="true"></canvas>
+<div id="christmas-decor" aria-hidden="true">
+  <div class="christmas-garland"><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span></div>
+  <div class="christmas-sleigh">🦌　🦌　🦌　🛷🎅</div>
+  <div class="christmas-characters"><span class="xmas-gift gift-a">🎁</span><span class="xmas-gift gift-b">🎁</span><span class="xmas-santa">🎅 Père Noël</span><span class="xmas-mrs">🤶 Mère Noël</span><span class="xmas-fouettard">👹 Père Fouettard 🧹</span><span class="xmas-gift gift-c">🎁</span><span class="xmas-gift gift-d">🎁</span></div>
+</div>
 <div class="soil-profile-bg" aria-hidden="true">
 <span class="soil-root one"></span><span class="soil-root two"></span><span class="soil-root three"></span>
 <span class="soil-gallery g1"></span><span class="soil-gallery g2"></span>
