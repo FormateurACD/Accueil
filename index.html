@@ -682,12 +682,17 @@ footer .heart {
     document.body.appendChild(overlay);
     const canvas=overlay.querySelector("#yg-canvas"), ctx=canvas.getContext("2d"), label=overlay.querySelector("#yg-score");
     const xBird=88, gravity=.38;
+    const castleBg=new Image(); castleBg.src="https://echecs-bretagne.fr/sites/default/files/IMG_20150126_161253.jpg";
     let y,v,pipes,score,frame,started,over,raf;
-    function reset(){y=220;v=0;pipes=[];score=0;frame=0;started=false;over=false;label.textContent="Score : 0";cancelAnimationFrame(raf);draw();}
-    function draw(){
-      ctx.clearRect(0,0,360,500);
-      const sky=ctx.createLinearGradient(0,0,0,500);sky.addColorStop(0,"#a8e1f2");sky.addColorStop(1,"#e8f5cf");ctx.fillStyle=sky;ctx.fillRect(0,0,360,500);
-      ctx.fillStyle="#fff";ctx.globalAlpha=.75;[[55,75],[245,120],[160,35]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(a,b,17,0,7);ctx.arc(a+18,b-5,21,0,7);ctx.arc(a+38,b,15,0,7);ctx.fill();});ctx.globalAlpha=1;
+    function reset(){y=220;v=0;pipes=[];score=0;      ctx.clearRect(0,0,360,500);
+      if(castleBg.complete && castleBg.naturalWidth){
+        const scale=Math.max(360/castleBg.width,500/castleBg.height);
+        const w=castleBg.width*scale,h=castleBg.height*scale;
+        ctx.drawImage(castleBg,(360-w)/2,(500-h)/2,w,h);
+        ctx.fillStyle="rgba(235,246,225,.22)";ctx.fillRect(0,0,360,500);
+      } else {
+        const sky=ctx.createLinearGradient(0,0,0,500);sky.addColorStop(0,"#a8e1f2");sky.addColorStop(1,"#e8f5cf");ctx.fillStyle=sky;ctx.fillRect(0,0,360,500);
+      }=>{ctx.beginPath();ctx.arc(a,b,17,0,7);ctx.arc(a+18,b-5,21,0,7);ctx.arc(a+38,b,15,0,7);ctx.fill();});ctx.globalAlpha=1;
       ctx.fillStyle="#78b94f";ctx.fillRect(0,455,360,45);ctx.fillStyle="#57943c";ctx.fillRect(0,455,360,8);
       pipes.forEach(p=>{ctx.fillStyle="#31934c";ctx.fillRect(p.x,0,48,p.top);ctx.fillRect(p.x-5,p.top-18,58,18);ctx.fillRect(p.x,p.bottom,48,500-p.bottom);ctx.fillRect(p.x-5,p.bottom,58,18);});
       const sprite=document.getElementById("youyou-easter-egg");
