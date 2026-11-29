@@ -666,7 +666,7 @@ footer .heart {
   const bird = document.getElementById("youyou-easter-egg");
   if (!bird) return;
   let clicks = 0;
-  bird.addEventListener("click", () => { if (++clicks === 3) { clicks = 0; openGame(); } });
+  bird.addEventListener("click", () => { clicks++; if (clicks >= 3) { clicks = 0; openGame(); } });
 
   function openGame() {
     if (document.getElementById("youyou-game-overlay")) return;
@@ -682,44 +682,82 @@ footer .heart {
     document.body.appendChild(overlay);
     const canvas=overlay.querySelector("#yg-canvas"), ctx=canvas.getContext("2d"), label=overlay.querySelector("#yg-score");
     const xBird=88, gravity=.38;
-    const castleBg=new Image(); castleBg.src="https://echecs-bretagne.fr/sites/default/files/IMG_20150126_161253.jpg";
-    let y,v,pipes,score,frame,started,over,raf;
-    function reset(){y=220;v=0;pipes=[];score=0;      ctx.clearRect(0,0,360,500);
+    const castleBg=new Image();
+    castleBg.onload=()=>{ if(overlay.isConnected) draw(); };
+    castleBg.onerror=()=>{};
+    castleBg.src="https://echecs-bretagne.fr/sites/default/files/IMG_20150126_161253.jpg";
+    let y=220,v=0,pipes=[],score=0,frame=0,started=false,over=false,raf=0;
+
+    function draw(){
+      ctx.clearRect(0,0,360,500);
       if(castleBg.complete && castleBg.naturalWidth){
         const scale=Math.max(360/castleBg.width,500/castleBg.height);
         const w=castleBg.width*scale,h=castleBg.height*scale;
         ctx.drawImage(castleBg,(360-w)/2,(500-h)/2,w,h);
-        ctx.fillStyle="rgba(235,246,225,.22)";ctx.fillRect(0,0,360,500);
+        ctx.fillStyle="rgba(235,246,225,.32)";ctx.fillRect(0,0,360,500);
       } else {
-        const sky=ctx.createLinearGradient(0,0,0,500);sky.addColorStop(0,"#a8e1f2");sky.addColorStop(1,"#e8f5cf");ctx.fillStyle=sky;ctx.fillRect(0,0,360,500);
-      }=>{ctx.beginPath();ctx.arc(a,b,17,0,7);ctx.arc(a+18,b-5,21,0,7);ctx.arc(a+38,b,15,0,7);ctx.fill();});ctx.globalAlpha=1;
-      ctx.fillStyle="#78b94f";ctx.fillRect(0,455,360,45);ctx.fillStyle="#57943c";ctx.fillRect(0,455,360,8);
-      pipes.forEach(p=>{ctx.fillStyle="#31934c";ctx.fillRect(p.x,0,48,p.top);ctx.fillRect(p.x-5,p.top-18,58,18);ctx.fillRect(p.x,p.bottom,48,500-p.bottom);ctx.fillRect(p.x-5,p.bottom,58,18);});
+        const sky=ctx.createLinearGradient(0,0,0,500);
+        sky.addColorStop(0,"#a8e1f2");sky.addColorStop(1,"#e8f5cf");
+        ctx.fillStyle=sky;ctx.fillRect(0,0,360,500);
+      }
+      ctx.fillStyle="rgba(120,185,79,.9)";ctx.fillRect(0,455,360,45);
+      ctx.fillStyle="#57943c";ctx.fillRect(0,455,360,8);
+      pipes.forEach(p=>{
+        ctx.fillStyle="#31934c";ctx.fillRect(p.x,0,48,p.top);
+        ctx.fillRect(p.x-5,p.top-18,58,18);
+        ctx.fillRect(p.x,p.bottom,48,500-p.bottom);
+        ctx.fillRect(p.x-5,p.bottom,58,18);
+      });
       const sprite=document.getElementById("youyou-easter-egg");
       if(sprite && sprite.complete && sprite.naturalWidth){
         ctx.save();ctx.translate(xBird,y);ctx.rotate(Math.max(-.35,Math.min(.6,v*.045)));
-        ctx.globalCompositeOperation="multiply";
-        ctx.drawImage(sprite,-25,-25,50,50);
+        ctx.globalCompositeOperation="multiply";ctx.drawImage(sprite,-25,-25,50,50);
         ctx.globalCompositeOperation="source-over";ctx.restore();
       }
       if(!started&&!over){ctx.fillStyle="#174d35";ctx.font="bold 20px Arial";ctx.textAlign="center";ctx.fillText("Tape pour commencer !",180,260);}
-      if(over){ctx.fillStyle="rgba(13,40,25,.75)";ctx.fillRect(25,190,310,105);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 27px Arial";ctx.fillText("Oups !",180,232);ctx.font="16px Arial";ctx.fillText("Score : "+score+" — Tape pour rejouer",180,265);}
+      if(over){
+        ctx.fillStyle="rgba(13,40,25,.75)";ctx.fillRect(25,190,310,105);
+        ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 27px Arial";ctx.fillText("Oups !",180,232);
+        ctx.font="16px Arial";ctx.fillText("Score : "+score+" — Tape pour rejouer",180,265);
+      }
+    }
+    function reset(){
+      cancelAnimationFrame(raf);raf=0;y=220;v=0;pipes=[];score=0;frame=0;started=false;over=false;
+      label.textContent="Score : 0";draw();
     }
     function step(){
-      if(!started||over)return;
+      if(!started||over){raf=0;return;}
       frame++;v+=gravity;y+=v;
       if(frame%92===1){const top=65+Math.random()*190;pipes.push({x:370,top,bottom:top+142,passed:false});}
-      pipes.forEach(p=>{p.x-=2.35;if(!p.passed&&p.x+48<xBird){p.passed=true;score++;label.textContent="Score : "+score;}if(xBird+12>p.x&&xBird-12<p.x+48&&(y-10<p.top||y+10>p.bottom))over=true;});
-      pipes=pipes.filter(p=>p.x>-65);if(y<8||y>445)over=true;draw();if(!over)raf=requestAnimationFrame(step);
+      pipes.forEach(p=>{
+        p.x-=2.35;
+        if(!p.passed&&p.x+48<xBird){p.passed=true;score++;label.textContent="Score : "+score;}
+        if(xBird+12>p.x&&xBird-12<p.x+48&&(y-10<p.top||y+10>p.bottom))over=true;
+      });
+      pipes=pipes.filter(p=>p.x>-65);
+      if(y<8||y>445)over=true;
+      draw();
+      if(!over)raf=requestAnimationFrame(step);else raf=0;
     }
-    function flap(){if(over){reset();started=true;v=-6.8;raf=requestAnimationFrame(step);return;}started=true;v=-6.8;if(!raf)raf=requestAnimationFrame(step);}
-    function key(e){if(e.code==="Space"&&overlay.isConnected){e.preventDefault();flap();}if(e.code==="Escape")close();}
-    function close(){cancelAnimationFrame(raf);document.removeEventListener("keydown",key);overlay.remove();}
-    canvas.addEventListener("pointerdown",flap);overlay.querySelector("#yg-close").addEventListener("click",close);document.addEventListener("keydown",key);
-    reset();
+    function flap(){
+      if(over)reset();
+      started=true;v=-6.8;
+      if(!raf)raf=requestAnimationFrame(step);
+      draw();
+    }
+    function key(e){
+      if(e.code==="Space"&&overlay.isConnected){e.preventDefault();flap();}
+      if(e.code==="Escape")close();
+    }
+    function close(){
+      cancelAnimationFrame(raf);document.removeEventListener("keydown",key);overlay.remove();
+    }
+    canvas.addEventListener("pointerdown",flap);
+    overlay.querySelector("#yg-close").addEventListener("click",close);
+    document.addEventListener("keydown",key);
+    draw();
   }
 })();
-
 </script>
         <div class="acd-watch-links">
           <a href="https://www.instagram.com/lyceepommerit/" target="_blank" rel="noopener noreferrer">Instagram Pommerit ↗</a>
