@@ -218,6 +218,14 @@ header p {
     font-weight: 600;
     text-transform: capitalize;
 }
+.pommerit-weather{display:inline-flex;align-items:center;gap:10px;margin:14px 0 0 10px;padding:9px 14px;border:1px solid rgba(38,131,77,.2);border-radius:18px;background:linear-gradient(135deg,#edf7ff,#fff);color:#31566b;box-shadow:0 5px 16px rgba(28,76,47,.08);vertical-align:middle}
+.pommerit-weather-icon{font-size:27px;line-height:1}
+.pommerit-weather-temp{font-size:20px;font-weight:800;color:var(--green-dark)}
+.pommerit-weather-detail{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.pommerit-weather-place{font-size:11px;font-weight:750}
+.pommerit-weather-description{font-size:12px}
+@media(max-width:600px){.pommerit-weather{margin:10px 0 0;padding:8px 11px}.pommerit-weather-temp{font-size:18px}}
+
 
 .subtitle {
     margin-top: 8px;
@@ -622,6 +630,14 @@ footer .heart {
         <div class="live-clock" aria-label="Heure et date actuelles">
             <span class="live-clock-time" id="liveClockTime">--:--:--</span>
             <span class="live-clock-date" id="liveClockDate">Chargement de la date…</span>
+        </div>
+        <div class="pommerit-weather" id="pommerit-weather-indicator" role="status" aria-live="polite">
+            <span class="pommerit-weather-icon" id="pommerit-weather-icon" aria-hidden="true">🌤️</span>
+            <span class="pommerit-weather-temp" id="pommerit-weather-temp">--°C</span>
+            <span class="pommerit-weather-detail">
+                <span class="pommerit-weather-place">Pommerit-Jaudy</span>
+                <span class="pommerit-weather-description" id="pommerit-weather-description">Météo en chargement…</span>
+            </span>
         </div>
 
     </header>
@@ -1520,13 +1536,26 @@ document.addEventListener("DOMContentLoaded", function() {
   }
   async function checkWeather(){
     try{
-      const url="https://api.open-meteo.com/v1/forecast?latitude=48.742&longitude=-3.251&current=precipitation,rain,showers,snowfall,weather_code&timezone=Europe%2FParis";
+      const url="https://api.open-meteo.com/v1/forecast?latitude=48.742&longitude=-3.251&current=temperature_2m,precipitation,rain,showers,snowfall,weather_code,wind_speed_10m&timezone=Europe%2FParis";
       const response=await fetch(url,{cache:"no-store"});
       if(!response.ok) throw new Error("Météo indisponible");
       const data=await response.json(), c=data.current||{};
-      const wet=(Number(c.precipitation)>0.1||Number(c.rain)>0.1||Number(c.showers)>0.1||[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(Number(c.weather_code)));
+      const code=Number(c.weather_code);
+      const descriptions={0:"Ciel dégagé",1:"Principalement dégagé",2:"Partiellement nuageux",3:"Couvert",45:"Brouillard",48:"Brouillard givrant",51:"Bruine légère",53:"Bruine modérée",55:"Bruine dense",56:"Bruine verglaçante",57:"Bruine verglaçante",61:"Pluie faible",63:"Pluie modérée",65:"Forte pluie",66:"Pluie verglaçante",67:"Pluie verglaçante",71:"Neige faible",73:"Neige modérée",75:"Forte neige",77:"Grains de neige",80:"Averses faibles",81:"Averses modérées",82:"Fortes averses",85:"Averses de neige",86:"Fortes averses de neige",95:"Orage",96:"Orage et grêle",99:"Orage et forte grêle"};
+      const icons={0:"☀️",1:"🌤️",2:"⛅",3:"☁️",45:"🌫️",48:"🌫️",51:"🌦️",53:"🌦️",55:"🌧️",56:"🌧️",57:"🌧️",61:"🌧️",63:"🌧️",65:"🌧️",66:"🌧️",67:"🌧️",71:"🌨️",73:"🌨️",75:"❄️",77:"🌨️",80:"🌦️",81:"🌧️",82:"🌧️",85:"🌨️",86:"❄️",95:"⛈️",96:"⛈️",99:"⛈️"};
+      const temp=document.getElementById("pommerit-weather-temp");
+      const desc=document.getElementById("pommerit-weather-description");
+      const icon=document.getElementById("pommerit-weather-icon");
+      if(temp) temp.textContent=Number.isFinite(Number(c.temperature_2m))?Math.round(Number(c.temperature_2m))+"°C":"--°C";
+      if(desc) desc.textContent=descriptions[code]||"Conditions inconnues";
+      if(icon) icon.textContent=icons[code]||"🌡️";
+      const wet=(Number(c.precipitation)>0.1||Number(c.rain)>0.1||Number(c.showers)>0.1||[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code));
       setRain(wet);
-    }catch(e){setRain(false);}
+    }catch(e){
+      const desc=document.getElementById("pommerit-weather-description");
+      if(desc) desc.textContent="Météo indisponible";
+      setRain(false);
+    }
   }
   resize();addEventListener("resize",resize);checkWeather();setInterval(checkWeather,10*60*1000);
 })();
