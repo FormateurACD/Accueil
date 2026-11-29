@@ -1054,10 +1054,10 @@ function stopGameZoom(e){if(e.cancelable)e.preventDefault();}overlay.addEventLis
 @media(max-width:650px){.christmas-santa-3d{right:7px;top:105px;transform:scale(.68);transform-origin:top right}}
 
 /* Père Noël maintenu en haut de la fenêtre, y compris sur les navigateurs mobiles */
-#christmas-santa-3d{display:none;position:absolute!important;top:0!important;right:clamp(12px,4vw,58px)!important;left:auto!important;bottom:auto!important;z-index:100!important;pointer-events:none!important;animation:santaFloat 4.2s ease-in-out infinite!important;transform-style:preserve-3d;will-change:top}
+#christmas-santa-3d{display:none;position:absolute!important;top:0!important;left:clamp(12px,4vw,58px)!important;right:auto!important;bottom:auto!important;z-index:100!important;pointer-events:none!important;animation:santaFloat 4.2s ease-in-out infinite!important;transform-style:preserve-3d;will-change:top}
 body.christmas-mode #christmas-santa-3d{display:block!important}
 #christmas-santa-3d .santa-figure{animation:santaTurn 8s ease-in-out infinite!important;transform-style:preserve-3d}
-@media(max-width:650px){#christmas-santa-3d{right:7px!important;transform:scale(.68)!important;transform-origin:top right!important}}
+@media(max-width:650px){#christmas-santa-3d{left:7px!important;right:auto!important;transform:scale(.68)!important;transform-origin:top right!important}}
 
 /* Expression chaleureuse : Père Noël doux et souriant */
 .christmas-santa-3d{filter:drop-shadow(0 9px 9px rgba(0,0,0,.18))}
