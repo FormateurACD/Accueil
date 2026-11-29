@@ -747,6 +747,14 @@ header,.category-panel{backdrop-filter:none!important;-webkit-backdrop-filter:no
   .folder-card,.ecophyto-link,.theme-toggle,.christmas-toggle{transition-duration:.15s}
 }
 
+
+/* Bloc BTSA : halo lumineux doux, comme l'ancien effet */
+.folder-card:first-child{position:relative;isolation:isolate}
+.folder-card:first-child:before{content:"";position:absolute;inset:-3px;border-radius:23px;background:linear-gradient(120deg,rgba(255,221,105,.0),rgba(255,224,120,.72),rgba(116,220,157,.0));opacity:.72;filter:blur(11px);z-index:-1;animation:firstFolderGlow 3.8s ease-in-out infinite alternate;pointer-events:none}
+@keyframes firstFolderGlow{from{opacity:.28;transform:scale(.985)}to{opacity:.82;transform:scale(1.025)}}
+body.dark-mode .folder-card:first-child:before{background:linear-gradient(120deg,rgba(255,220,105,.12),rgba(116,255,177,.9),rgba(255,220,105,.12));filter:blur(14px)}
+@media(prefers-reduced-motion:reduce){.folder-card:first-child:before{animation:none;opacity:.5}}
+
 </style>
 </head>
 
@@ -1686,7 +1694,7 @@ document.addEventListener("DOMContentLoaded", function() {
   dpr=Math.min(devicePixelRatio||1,1.25);w=innerWidth;h=innerHeight;
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  flakes=Array.from({length:Math.min(45,Math.ceil(w/25))},()=>({x:Math.random()*w,y:Math.random()*h,r:1.2+Math.random()*3.2,v:.5+Math.random()*1.25,dr:(Math.random()-.5)*.55}));
+  flakes=Array.from({length:Math.min(90,Math.ceil(w/13))},()=>({x:Math.random()*w,y:Math.random()*h,r:1.1+Math.random()*3.4,v:.65+Math.random()*1.65,dr:(Math.random()-.5)*.7}));
  }
  function draw(t){
   if(!active||reduce){raf=0;return;}
@@ -1701,18 +1709,33 @@ document.addEventListener("DOMContentLoaded", function() {
   }
   ctx.shadowBlur=0;raf=requestAnimationFrame(draw);
  }
- function setMode(value){
+ function seasonKey(){
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate();
+  const start=(m===1&&d<=15)?y-1:y;
+  return start+'-'+(start+1);
+ }
+ function inChristmasPeriod(){
+  const now=new Date(),m=now.getMonth()+1,d=now.getDate();
+  return (m===12&&d>=1)||(m===1&&d<=15);
+ }
+ function darkMode(){return document.body.classList.contains('dark-mode');}
+ function setMode(value,save=false){
   active=value;document.body.classList.toggle('christmas-mode',active);
   button.setAttribute('aria-pressed',String(active));
   button.textContent=active?'🎄 Désactiver Noël':'🎄 Mode Noël';
-  try{localStorage.setItem('epi-christmas',active?'on':'off');}catch(e){}
+  if(save){try{localStorage.setItem('epi-christmas-choice-'+seasonKey(),active?'on':'off');}catch(e){}}
   if(active&&!reduce&&!raf)raf=requestAnimationFrame(draw);
   if(!active){if(raf)cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,w,h);}
  }
- try{active=localStorage.getItem('epi-christmas')==='on';}catch(e){}
+ function syncSeason(){
+  let choice=null;try{choice=localStorage.getItem('epi-christmas-choice-'+seasonKey());}catch(e){}
+  setMode(darkMode()&&inChristmasPeriod()&&(choice===null||choice==='on'));
+ }
  resize();addEventListener('resize',resize,{passive:true});
- button.addEventListener('click',()=>setMode(!active));
- setMode(active);
+ button.addEventListener('click',()=>setMode(!active,true));
+ const themeButton=document.getElementById('theme-toggle');
+ if(themeButton)themeButton.addEventListener('click',()=>setTimeout(syncSeason,0));
+ syncSeason();
 })();
 </script>
 
