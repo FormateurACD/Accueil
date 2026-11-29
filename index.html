@@ -1729,7 +1729,7 @@ document.addEventListener("DOMContentLoaded", function() {
  }
  function syncSeason(){
   let choice=null;try{choice=localStorage.getItem('epi-christmas-choice-'+seasonKey());}catch(e){}
-  setMode(darkMode()&&inChristmasPeriod()&&(choice===null||choice==='on'));
+  setMode(inChristmasPeriod()&&(choice===null||choice==='on'));
  }
  resize();addEventListener('resize',resize,{passive:true});
  button.addEventListener('click',()=>setMode(!active,true));
