@@ -753,8 +753,7 @@ header,.category-panel{backdrop-filter:none!important;-webkit-backdrop-filter:no
 .folder-card:first-child:before{content:"";position:absolute;inset:-3px;border-radius:23px;background:linear-gradient(120deg,rgba(255,221,105,.0),rgba(255,224,120,.72),rgba(116,220,157,.0));opacity:.72;filter:blur(11px);z-index:-1;animation:firstFolderGlow 3.8s ease-in-out infinite alternate;pointer-events:none}
 @keyframes firstFolderGlow{from{opacity:.28;transform:scale(.985)}to{opacity:.82;transform:scale(1.025)}}
 /* BTSA : halo lumineux fixe, sans clignotement */
-.folder-card:first-child:before{animation:none!important;opacity:.48;transform:none!important}
-body.dark-mode .folder-card:first-child:before{opacity:.62}
+.folder-card:first-child:before{content:none!important;display:none!important}
 body.dark-mode .folder-card:first-child:before{background:linear-gradient(120deg,rgba(255,220,105,.12),rgba(116,255,177,.9),rgba(255,220,105,.12));filter:blur(14px)}
 @media(prefers-reduced-motion:reduce){.folder-card:first-child:before{animation:none;opacity:.5}}
 
