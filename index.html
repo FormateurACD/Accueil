@@ -1739,20 +1739,32 @@ document.addEventListener("DOMContentLoaded", function() {
     const dpr=Math.min(window.devicePixelRatio||1,1.25);
     canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    drops=Array.from({length:Math.min(80,Math.ceil(innerWidth/16))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,len:9+Math.random()*13,speed:5+Math.random()*5}));
+    drops=Array.from({length:Math.min(95,Math.ceil(innerWidth/14))},()=>({
+      x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+      r:2.2+Math.random()*2.8,speed:1.8+Math.random()*2.4,
+      drift:(Math.random()-.5)*.45
+    }));
   }
   function animate(t){
     if(!raining){raf=0;ctx.clearRect(0,0,innerWidth,innerHeight);return;}
-    if(t-lastFrame<50){raf=requestAnimationFrame(animate);return;}lastFrame=t;
+    if(t-lastFrame<40){raf=requestAnimationFrame(animate);return;}lastFrame=t;
     ctx.clearRect(0,0,innerWidth,innerHeight);
-    ctx.strokeStyle="rgba(75,135,180,.42)";ctx.lineWidth=1.2;ctx.lineCap="round";
-    ctx.beginPath();
     for(const d of drops){
-      ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-3,d.y+d.len);
-      d.x-=1.1;d.y+=d.speed;
-      if(d.y>innerHeight+20){d.y=-20;d.x=Math.random()*innerWidth;}
+      const glow=ctx.createRadialGradient(d.x-d.r*.38,d.y-d.r*.42,.2,d.x,d.y,d.r*1.35);
+      glow.addColorStop(0,"rgba(255,255,255,.92)");
+      glow.addColorStop(.28,"rgba(218,242,255,.62)");
+      glow.addColorStop(.72,"rgba(105,166,205,.34)");
+      glow.addColorStop(1,"rgba(75,135,180,.08)");
+      ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
+      ctx.fillStyle=glow;ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.48)";ctx.lineWidth=.65;ctx.stroke();
+      ctx.beginPath();ctx.arc(d.x-d.r*.34,d.y-d.r*.36,Math.max(.45,d.r*.2),0,Math.PI*2);
+      ctx.fillStyle="rgba(255,255,255,.78)";ctx.fill();
+      d.x+=d.drift;d.y+=d.speed;
+      if(d.y>innerHeight+10){d.y=-10;d.x=Math.random()*innerWidth;}
+      if(d.x>innerWidth+5)d.x=-5;if(d.x< -5)d.x=innerWidth+5;
     }
-    ctx.stroke();raf=requestAnimationFrame(animate);
+    raf=requestAnimationFrame(animate);
   }
   function setRain(active){
     raining=active;canvas.style.display=active?"block":"none";
