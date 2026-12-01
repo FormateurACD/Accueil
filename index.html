@@ -1935,14 +1935,18 @@ document.addEventListener("DOMContentLoaded", function() {
 })();
 </script>
 
-<!-- Compteur de fréquentation GoatCounter : chargement synchrone avant affichage -->
-<script data-goatcounter="https://formateuracd.goatcounter.com/count"
-        src="https://gc.zgo.at/count.js"></script>
+<!-- Compteur de fréquentation GoatCounter -->
+<script
+    async
+    data-goatcounter="https://formateuracd.goatcounter.com/count"
+    src="https://gc.zgo.at/count.js">
+</script>
 <script>
 (function () {
     const totalEl = document.getElementById("visitor-total");
     const todayEl = document.getElementById("visitor-today");
-    if (!totalEl || !todayEl || !window.goatcounter || !window.goatcounter.visit_count) return;
+
+    if (!totalEl || !todayEl) return;
 
     const parts = new Intl.DateTimeFormat("fr-CA", {
         timeZone: "Europe/Paris",
@@ -1950,25 +1954,62 @@ document.addEventListener("DOMContentLoaded", function() {
         month: "2-digit",
         day: "2-digit"
     }).formatToParts(new Date());
-    const getPart = type => parts.find(part => part.type === type).value;
+
+    const getPart = type => parts.find(part => part.type === type)?.value;
     const today = getPart("year") + "-" + getPart("month") + "-" + getPart("day");
 
-    const style = "#gcvc-for, #gcvc-by { display:none; } #gcvc-views { color:inherit; font:inherit; font-weight:850; } div { border:0; background:transparent; color:inherit; padding:0; margin:0; width:auto; height:auto; }";
+    const style = [
+        "#gcvc-for, #gcvc-by { display: none; }",
+        "#gcvc-views { color: inherit; font: inherit; font-weight: 850; }"
+    ].join("\\n");
 
-    window.goatcounter.visit_count({
-        append: "#visitor-total",
-        path: "TOTAL",
-        no_branding: true,
-        style: style
-    });
-    window.goatcounter.visit_count({
-        append: "#visitor-today",
-        path: "TOTAL",
-        start: today,
-        end: today,
-        no_branding: true,
-        style: style
-    });
+    let attempts = 0;
+    const maxAttempts = 100;
+
+    function displayUnavailable() {
+        totalEl.textContent = "Indisponible";
+        todayEl.textContent = "Indisponible";
+        totalEl.title = "Le service de statistiques GoatCounter ne répond pas.";
+        todayEl.title = totalEl.title;
+    }
+
+    function loadVisitorCounts() {
+        if (!window.goatcounter || typeof window.goatcounter.visit_count !== "function") {
+            attempts += 1;
+            if (attempts >= maxAttempts) {
+                clearInterval(waitForGoatCounter);
+                displayUnavailable();
+            }
+            return;
+        }
+
+        clearInterval(waitForGoatCounter);
+
+        try {
+            window.goatcounter.visit_count({
+                append: "#visitor-total",
+                path: "TOTAL",
+                no_branding: true,
+                style: style
+            });
+
+            window.goatcounter.visit_count({
+                append: "#visitor-today",
+                path: "TOTAL",
+                start: today,
+                end: today,
+                no_branding: true,
+                style: style
+            });
+        } catch (error) {
+            console.error("Erreur lors du chargement des compteurs GoatCounter :", error);
+            displayUnavailable();
+        }
+    }
+
+    // count.js est chargé de façon asynchrone : on attend son initialisation.
+    const waitForGoatCounter = setInterval(loadVisitorCounts, 100);
+    loadVisitorCounts();
 })();
 </script>
 </body>
