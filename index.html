@@ -909,8 +909,8 @@ body.dark-mode .folder-card:first-child:before{background:linear-gradient(120deg
         </h1>
 
         <div class="visitor-stats" aria-label="Statistiques de fréquentation">
-            <div class="visitor-stat"><span>◉ Visites totales</span><div id="visitor-total" class="visitor-count" aria-live="polite">…</div></div>
-            <div class="visitor-stat"><span>◷ Aujourd’hui</span><div id="visitor-today" class="visitor-count" aria-live="polite">…</div></div>
+            <div class="visitor-stat"><span>◉ Visites totales</span><div id="visitor-total" class="visitor-count" aria-live="polite"></div></div>
+            <div class="visitor-stat"><span>◷ Aujourd’hui</span><div id="visitor-today" class="visitor-count" aria-live="polite"></div></div>
         </div>
 
         <p>
@@ -1958,8 +1958,9 @@ document.addEventListener("DOMContentLoaded", function() {
 
     const style = [
         "#gcvc-border { fill: transparent !important; stroke: transparent !important; }",
-        "#gcvc { fill: #294537 !important; font-family: Arial, sans-serif; font-weight: 800; }",
-        "svg { width: 92px; height: 30px; overflow: visible; }"
+        "#gcvc-for { display: none !important; }",
+        "#gcvc-views { fill: #294537 !important; font-family: Arial, sans-serif; font-size: 24px; font-weight: 800; }",
+        "svg { width: 64px; height: 28px; overflow: visible; }"
     ].join("\n");
 
     if (!window.goatcounter || typeof window.goatcounter.visit_count !== "function") {
