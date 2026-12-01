@@ -1935,9 +1935,42 @@ document.addEventListener("DOMContentLoaded", function() {
 })();
 </script>
 
-<!-- Compteur de fréquentation GoatCounter -->
+<!-- Compteur de fréquentation GoatCounter : chargement synchrone avant affichage -->
 <script data-goatcounter="https://formateuracd.goatcounter.com/count"
-        async src="https://gc.zgo.at/count.js"></script>
+        src="https://gc.zgo.at/count.js"></script>
+<script>
+(function () {
+    const totalEl = document.getElementById("visitor-total");
+    const todayEl = document.getElementById("visitor-today");
+    if (!totalEl || !todayEl || !window.goatcounter || !window.goatcounter.visit_count) return;
+
+    const parts = new Intl.DateTimeFormat("fr-CA", {
+        timeZone: "Europe/Paris",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(new Date());
+    const getPart = type => parts.find(part => part.type === type).value;
+    const today = getPart("year") + "-" + getPart("month") + "-" + getPart("day");
+
+    const style = "#gcvc-for, #gcvc-by { display:none; } #gcvc-views { color:inherit; font:inherit; font-weight:850; } div { border:0; background:transparent; color:inherit; padding:0; margin:0; width:auto; height:auto; }";
+
+    window.goatcounter.visit_count({
+        append: "#visitor-total",
+        path: "TOTAL",
+        no_branding: true,
+        style: style
+    });
+    window.goatcounter.visit_count({
+        append: "#visitor-today",
+        path: "TOTAL",
+        start: today,
+        end: today,
+        no_branding: true,
+        style: style
+    });
+})();
+</script>
 <script>
 (function visitorCounters() {
     const totalEl = document.getElementById("visitor-total");
