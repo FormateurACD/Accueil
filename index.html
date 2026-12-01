@@ -1532,12 +1532,6 @@ function unlockClass(id) {
                     <span style="display:block;font-size:.82rem;font-weight:600;margin-top:6px">Module ACS'agri ↗</span>
                 </span>
             </a>
-            <a class="ecophyto-link" href="https://formateuracd.github.io/Fixation-biologique-de-l-azote-FBN-/" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir le cours interactif sur la fixation biologique de l’azote" style="max-width:560px;padding:22px 20px;text-align:center;background:linear-gradient(145deg,#edf8e9,#ffffff);border:1px solid #cfe5cc;border-radius:20px;box-shadow:0 5px 16px rgba(35,90,45,.09);box-sizing:border-box">
-                <span style="display:block;font-size:3rem;margin-bottom:10px" aria-hidden="true">🌱🦠</span>
-                <strong style="display:block;color:#174d35;font-size:1.35rem">Fixation biologique de l’azote (FBN)</strong>
-                <span style="display:block;color:#607766;font-size:.95rem;margin-top:7px">Comprendre la symbiose et le rôle des microorganismes dans la nutrition azotée des plantes.</span>
-                <span style="display:inline-block;margin-top:13px;padding:9px 18px;border-radius:999px;background:#26834d;color:#fff;font-size:.9rem;font-weight:800">🌿 Ouvrir le cours interactif ↗</span>
-            </a>
         `
         : id === "pro2b"
         ? `
@@ -1963,10 +1957,11 @@ document.addEventListener("DOMContentLoaded", function() {
     const today = getPart("year") + "-" + getPart("month") + "-" + getPart("day");
 
     const style = [
-        "#gcvc-for { display: none !important; }",
+        "#gcvc-border { fill: transparent !important; stroke: transparent !important; }",
+        "#gcvc-for { opacity: 0 !important; fill: transparent !important; font-size: 0 !important; }",
         "#gcvc-by { display: none !important; }",
-        "#gcvc-views { color: #294537 !important; font-family: Arial, sans-serif; font-size: 24px; font-weight: 800; }",
-        "div { border: 0 !important; background: transparent !important; padding: 0 !important; }"
+        "#gcvc-views { fill: #294537 !important; font-family: Arial, sans-serif; font-size: 24px; font-weight: 800; }",
+        "svg { width: 64px; height: 28px; overflow: visible; }"
     ].join("\n");
 
     if (!window.goatcounter || typeof window.goatcounter.visit_count !== "function") {
@@ -1980,20 +1975,18 @@ document.addEventListener("DOMContentLoaded", function() {
         window.goatcounter.visit_count({
             append: "#visitor-total",
             path: "TOTAL",
-            type: "html",
+            type: "svg",
             no_branding: true,
-            attr: { width: "64", height: "28" },
             style: style
         });
 
         window.goatcounter.visit_count({
             append: "#visitor-today",
             path: "TOTAL",
-            type: "html",
+            type: "svg",
             start: today,
             end: today,
             no_branding: true,
-            attr: { width: "64", height: "28" },
             style: style
         });
     } catch (error) {
