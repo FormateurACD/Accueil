@@ -1971,48 +1971,5 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 })();
 </script>
-<script>
-(function visitorCounters() {
-    const totalEl = document.getElementById("visitor-total");
-    const todayEl = document.getElementById("visitor-today");
-    if (!totalEl || !todayEl) return;
-
-    const parts = new Intl.DateTimeFormat("fr-CA", {
-        timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit"
-    }).formatToParts(new Date());
-    const part = type => parts.find(item => item.type === type).value;
-    const today = part("year") + "-" + part("month") + "-" + part("day");
-
-    let attempts = 0;
-    const waitForGoatCounter = window.setInterval(function () {
-        attempts++;
-        if (window.goatcounter && typeof window.goatcounter.visit_count === "function") {
-            window.clearInterval(waitForGoatCounter);
-            totalEl.replaceChildren();
-            todayEl.replaceChildren();
-
-            const style = "#gcvc-for, #gcvc-by { display:none; } #gcvc-views { color:inherit; font:inherit; font-weight:850; } div { border:0; background:transparent; color:inherit; padding:0; margin:0; width:auto; height:auto; }";
-            window.goatcounter.visit_count({
-                append: "#visitor-total",
-                path: "TOTAL",
-                no_branding: true,
-                style: style
-            });
-            window.goatcounter.visit_count({
-                append: "#visitor-today",
-                path: "TOTAL",
-                start: today,
-                end: today,
-                no_branding: true,
-                style: style
-            });
-        } else if (attempts >= 100) {
-            window.clearInterval(waitForGoatCounter);
-            totalEl.textContent = todayEl.textContent = "Erreur de chargement";
-        }
-    }, 100);
-})();
-</script>
-
 </body>
 </html>
