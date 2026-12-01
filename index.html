@@ -1957,8 +1957,9 @@ document.addEventListener("DOMContentLoaded", function() {
     const today = getPart("year") + "-" + getPart("month") + "-" + getPart("day");
 
     const style = [
-        "#gcvc-for, #gcvc-by { display: none; }",
-        "#gcvc-views { color: inherit; font: inherit; font-weight: 850; }"
+        "div { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }",
+        "#gcvc-for, #gcvc-by { display: none !important; }",
+        "#gcvc-views { color: #294537 !important; font-family: inherit; font-size: 24px; font-weight: 850; line-height: 1.2; }"
     ].join("\n");
 
     if (!window.goatcounter || typeof window.goatcounter.visit_count !== "function") {
