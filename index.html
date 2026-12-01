@@ -1952,9 +1952,12 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
 
-    // TOTAL regroupe toutes les pages suivies par ce compte GoatCounter.
-    readCount(totalEl, endpoint + "/counter/TOTAL.json");
-    readCount(todayEl, endpoint + "/counter/TOTAL.json?start=" + today + "&end=" + today);
+    // GoatCounter expose le compteur public par chemin de page.
+    // Le site Accueil est servi sur /Accueil/ : on lit donc ce chemin précis.
+    const pagePath = encodeURIComponent(window.location.pathname + window.location.search);
+    const counterUrl = endpoint + "/counter/" + pagePath + ".json";
+    readCount(totalEl, counterUrl);
+    readCount(todayEl, counterUrl + "?start=" + today + "&end=" + today);
 
     // Laisse GoatCounter gérer lui-même les sessions et les visites.
     // Ne bloque pas le suivi avec un stockage local du navigateur.
