@@ -1957,9 +1957,9 @@ document.addEventListener("DOMContentLoaded", function() {
     const today = getPart("year") + "-" + getPart("month") + "-" + getPart("day");
 
     const style = [
-        "div { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }",
-        "#gcvc-for, #gcvc-by { display: none !important; }",
-        "#gcvc-views { color: #294537 !important; font-family: inherit; font-size: 24px; font-weight: 850; line-height: 1.2; }"
+        "#gcvc-border { fill: transparent !important; stroke: transparent !important; }",
+        "#gcvc { fill: #294537 !important; font-family: Arial, sans-serif; font-weight: 800; }",
+        "svg { width: 92px; height: 30px; overflow: visible; }"
     ].join("\n");
 
     if (!window.goatcounter || typeof window.goatcounter.visit_count !== "function") {
@@ -1973,6 +1973,7 @@ document.addEventListener("DOMContentLoaded", function() {
         window.goatcounter.visit_count({
             append: "#visitor-total",
             path: "TOTAL",
+            type: "svg",
             no_branding: true,
             style: style
         });
@@ -1980,6 +1981,7 @@ document.addEventListener("DOMContentLoaded", function() {
         window.goatcounter.visit_count({
             append: "#visitor-today",
             path: "TOTAL",
+            type: "svg",
             start: today,
             end: today,
             no_branding: true,
