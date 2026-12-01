@@ -1938,31 +1938,43 @@ document.addEventListener("DOMContentLoaded", function() {
     const part = type => parts.find(item => item.type === type).value;
     const today = part("year") + "-" + part("month") + "-" + part("day");
 
-    // GoatCounter documente /counter/[PATH].json ; le chemin du site GitHub Pages est /Accueil/.
-    const pagePath = "/Accueil/";
-    const counterUrl = endpoint + "/counter/" + encodeURIComponent(pagePath) + ".json";
-
     async function readCount(element, url) {
         try {
             const response = await fetch(url, { cache: "no-store" });
             if (!response.ok) throw new Error("HTTP " + response.status);
             const data = await response.json();
-            if (data.count === undefined || data.count === null) throw new Error("Réponse sans champ count");
+            if (data.count === undefined || data.count === null) throw new Error("Réponse sans compteur");
             element.textContent = data.count;
             element.title = "";
         } catch (error) {
-            element.textContent = "Indisponible";
-            element.title = "GoatCounter : " + error.message;
+            element.textContent = "—";
+            element.title = "Lecture GoatCounter impossible : " + error.message;
         }
     }
 
-    readCount(totalEl, counterUrl);
-    readCount(todayEl, counterUrl + "?start=" + today + "&end=" + today);
+    function loadPublicCounters() {
+        // Utilise exactement le chemin calculé par count.js, comme dans la documentation GoatCounter.
+        const currentPath = window.goatcounter && window.goatcounter.get_data
+            ? window.goatcounter.get_data().p : null;
+        if (!currentPath) {
+            totalEl.textContent = todayEl.textContent = "—";
+            return;
+        }
+        const totalUrl = endpoint + "/counter/TOTAL.json";
+        const todayUrl = totalUrl + "?start=" + encodeURIComponent(today) + "&end=" + encodeURIComponent(today);
+        readCount(totalEl, totalUrl);
+        readCount(todayEl, todayUrl);
+    }
 
     const tracker = document.createElement("script");
     tracker.async = true;
     tracker.src = "https://gc.zgo.at/count.js";
     tracker.dataset.goatcounter = endpoint + "/count";
+    tracker.onload = loadPublicCounters;
+    tracker.onerror = function() {
+        totalEl.textContent = todayEl.textContent = "—";
+        totalEl.title = todayEl.title = "Le script de suivi GoatCounter n'a pas pu être chargé.";
+    };
     document.head.appendChild(tracker);
 })();
 </script>
