@@ -197,57 +197,6 @@ header p {
     line-height: 1.6;
 }
 
-/* Compteurs de fréquentation */
-.visitor-stats {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 0 auto 17px;
-}
-.visitor-stat {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 8px 15px;
-    border: 1px solid rgba(38,131,77,.24);
-    border-radius: 999px;
-    background: rgba(38,131,77,.09);
-    color: #45634e;
-    box-shadow: none;
-    font-size: 13px;
-    font-weight: 650;
-}
-.visitor-stat .visitor-count {
-    color: var(--green-dark);
-    font-size: 18px;
-    font-weight: 850;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.2;
-}
-.visitor-stat .visitor-count div {
-    border: 0 !important;
-    background: transparent !important;
-    color: inherit !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    width: auto !important;
-    height: auto !important;
-    font: inherit !important;
-}
-body.dark-mode .visitor-stat {
-    background: rgba(185,231,105,.10);
-    color: #d5e5d8;
-    border-color: rgba(185,231,105,.28);
-}
-body.dark-mode .visitor-stat .visitor-count { color: #b9e769; }
-@media(max-width:480px) {
-    .visitor-stats { gap: 7px; }
-    .visitor-stat { padding: 7px 10px; font-size: 12px; }
-    .visitor-stat .visitor-count { font-size: 16px; }
-}
-
 /* Horloge et date en direct */
 .live-clock {
     display: inline-flex;
@@ -906,14 +855,7 @@ body.dark-mode .folder-card:first-child:before{background:linear-gradient(120deg
 
         <h1>
             🌿 Espace Pédagogique <span>Interactif</span> 🌱
-        </h1>
-
-        <div class="visitor-stats" aria-label="Statistiques de fréquentation">
-            <div class="visitor-stat"><span>◉ Visites totales</span><div id="visitor-total" class="visitor-count" aria-live="polite"></div></div>
-            <div class="visitor-stat"><span>◷ Aujourd’hui</span><div id="visitor-today" class="visitor-count" aria-live="polite"></div></div>
-        </div>
-
-        <p>
+        </h1><p>
             Bienvenue dans ton espace de travail et de découverte !
         </p>
 
@@ -1939,69 +1881,5 @@ document.addEventListener("DOMContentLoaded", function() {
   }
   pinSanta();
 })();
-</script>
-
-<!-- Compteur de fréquentation GoatCounter -->
-<script
-    data-goatcounter="https://formateuracd.goatcounter.com/count"
-    src="https://gc.zgo.at/count.js">
-</script>
-<script>
-(function () {
-    const totalEl = document.getElementById("visitor-total");
-    const todayEl = document.getElementById("visitor-today");
-    if (!totalEl || !todayEl) return;
-
-    const parts = new Intl.DateTimeFormat("fr-CA", {
-        timeZone: "Europe/Paris",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-    }).formatToParts(new Date());
-
-    const getPart = type => parts.find(part => part.type === type)?.value;
-    const today = getPart("year") + "-" + getPart("month") + "-" + getPart("day");
-
-    const style = [
-        "#gcvc-border { fill: transparent !important; stroke: transparent !important; }",
-        "#gcvc-for, #gcvc-for * { display: none !important; visibility: hidden !important; opacity: 0 !important; font-size: 0 !important; }",
-        "#gcvc-by, #gcvc-by * { display: none !important; }",
-        "#gcvc-views { fill: #294537 !important; font-family: Arial, sans-serif; font-size: 24px; font-weight: 800; }",
-        "svg { width: 64px; height: 28px; overflow: visible; }",
-        "/* hide-label-v2 */"
-    ].join("\n");
-
-    if (!window.goatcounter || typeof window.goatcounter.visit_count !== "function") {
-        totalEl.textContent = "Indisponible";
-        todayEl.textContent = "Indisponible";
-        console.error("GoatCounter count.js n'a pas pu être chargé.");
-        return;
-    }
-
-    try {
-        window.goatcounter.visit_count({
-            append: "#visitor-total",
-            path: "TOTAL",
-            type: "svg",
-            no_branding: true,
-            style: style
-        });
-
-        window.goatcounter.visit_count({
-            append: "#visitor-today",
-            path: "TOTAL",
-            type: "svg",
-            start: today,
-            end: today,
-            no_branding: true,
-            style: style
-        });
-    } catch (error) {
-        console.error("Erreur lors du chargement des compteurs GoatCounter :", error);
-        totalEl.textContent = "Erreur";
-        todayEl.textContent = "Erreur";
-    }
-})();
-</script>
-</body>
+</script></body>
 </html>
