@@ -1941,30 +1941,41 @@ document.addEventListener("DOMContentLoaded", function() {
     async function readCount(element, url) {
         try {
             const response = await fetch(url, { mode: "cors", cache: "no-store" });
-            if (!response.ok) throw new Error("Compteur non disponible");
+            if (!response.ok) throw new Error("HTTP " + response.status);
             const data = await response.json();
-            const count = Number(String(data.count).replace(/[^0-9]/g, ""));
-            if (!Number.isFinite(count)) throw new Error("Valeur invalide");
-            element.textContent = new Intl.NumberFormat("fr-FR").format(count);
+            if (data.count === undefined) throw new Error("Réponse sans compteur");
+            element.textContent = data.count;
+            element.title = "";
         } catch (error) {
             element.textContent = "—";
-            element.title = "Active « Allow adding visitor counts on your website » dans les paramètres GoatCounter.";
+            element.title = "Lecture du compteur impossible : " + error.message;
         }
     }
 
-    // GoatCounter expose le compteur public par chemin de page.
-    // Le site Accueil est servi sur /Accueil/ : on lit donc ce chemin précis.
-    const pagePath = encodeURIComponent(window.location.pathname + window.location.search);
-    const counterUrl = endpoint + "/counter/" + pagePath + ".json";
-    readCount(totalEl, counterUrl);
-    readCount(todayEl, counterUrl + "?start=" + today + "&end=" + today);
+    function refreshCounts() {
+        if (!window.goatcounter || !window.goatcounter.get_data) return;
+        // Utilise le chemin réellement envoyé à GoatCounter, plutôt que de le deviner.
+        const pagePath = window.goatcounter.get_data().p;
+        if (!pagePath) return;
+        const counterUrl = endpoint + "/counter/" + encodeURIComponent(pagePath) + ".json";
+        readCount(totalEl, counterUrl);
+        readCount(todayEl, counterUrl + "?start=" + today + "&end=" + today);
+    }
 
-    // Laisse GoatCounter gérer lui-même les sessions et les visites.
-    // Ne bloque pas le suivi avec un stockage local du navigateur.
     const tracker = document.createElement("script");
     tracker.async = true;
     tracker.src = "https://gc.zgo.at/count.js";
     tracker.dataset.goatcounter = endpoint + "/count";
+    tracker.onload = function() {
+        refreshCounts();
+        // GoatCounter enregistre les visites en arrière-plan ; relit après sa mise à jour.
+        setTimeout(refreshCounts, 12000);
+    };
+    tracker.onerror = function() {
+        totalEl.textContent = "—";
+        todayEl.textContent = "—";
+        totalEl.title = todayEl.title = "Le script GoatCounter n'a pas pu être chargé.";
+    };
     document.head.appendChild(tracker);
 })();
 </script>
