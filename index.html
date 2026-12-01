@@ -1957,11 +1957,10 @@ document.addEventListener("DOMContentLoaded", function() {
     const today = getPart("year") + "-" + getPart("month") + "-" + getPart("day");
 
     const style = [
-        "#gcvc-border { fill: transparent !important; stroke: transparent !important; }",
-        "#gcvc-for { opacity: 0 !important; fill: transparent !important; font-size: 0 !important; }",
+        "#gcvc-for { display: none !important; }",
         "#gcvc-by { display: none !important; }",
-        "#gcvc-views { fill: #294537 !important; font-family: Arial, sans-serif; font-size: 24px; font-weight: 800; }",
-        "svg { width: 64px; height: 28px; overflow: visible; }"
+        "#gcvc-views { color: #294537 !important; font-family: Arial, sans-serif; font-size: 24px; font-weight: 800; }",
+        "div { border: 0 !important; background: transparent !important; padding: 0 !important; }"
     ].join("\n");
 
     if (!window.goatcounter || typeof window.goatcounter.visit_count !== "function") {
@@ -1975,18 +1974,20 @@ document.addEventListener("DOMContentLoaded", function() {
         window.goatcounter.visit_count({
             append: "#visitor-total",
             path: "TOTAL",
-            type: "svg",
+            type: "html",
             no_branding: true,
+            attr: { width: "64", height: "28" },
             style: style
         });
 
         window.goatcounter.visit_count({
             append: "#visitor-today",
             path: "TOTAL",
-            type: "svg",
+            type: "html",
             start: today,
             end: today,
             no_branding: true,
+            attr: { width: "64", height: "28" },
             style: style
         });
     } catch (error) {
