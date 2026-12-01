@@ -1956,23 +1956,13 @@ document.addEventListener("DOMContentLoaded", function() {
     readCount(totalEl, endpoint + "/counter/TOTAL.json");
     readCount(todayEl, endpoint + "/counter/TOTAL.json?start=" + today + "&end=" + today);
 
-    // Une seule demande de comptage par navigateur et par jour (fuseau de Paris).
-    // GoatCounter conserve également sa détection de sessions habituelle.
-    const storageKey = "epi-goatcounter-counted-day";
-    let alreadyCounted = false;
-    try { alreadyCounted = localStorage.getItem(storageKey) === today; } catch (error) {}
-
-    if (!alreadyCounted) {
-        const tracker = document.createElement("script");
-        tracker.async = true;
-        tracker.src = "https://gc.zgo.at/count.js";
-        tracker.dataset.goatcounter = endpoint + "/count";
-        try { localStorage.setItem(storageKey, today); } catch (error) {}
-        tracker.onerror = function() {
-            try { localStorage.removeItem(storageKey); } catch (error) {}
-        };
-        document.head.appendChild(tracker);
-    }
+    // Laisse GoatCounter gérer lui-même les sessions et les visites.
+    // Ne bloque pas le suivi avec un stockage local du navigateur.
+    const tracker = document.createElement("script");
+    tracker.async = true;
+    tracker.src = "https://gc.zgo.at/count.js";
+    tracker.dataset.goatcounter = endpoint + "/count";
+    document.head.appendChild(tracker);
 })();
 </script>
 
