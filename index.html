@@ -1937,15 +1937,14 @@ document.addEventListener("DOMContentLoaded", function() {
 
 <!-- Compteur de fréquentation GoatCounter -->
 <script
-    async
     data-goatcounter="https://formateuracd.goatcounter.com/count"
-    src="https://gc.zgo.at/count.js">
+    src="https://gc.zgo.at/count.js"
+    async>
 </script>
 <script>
-(function () {
+(async function () {
     const totalEl = document.getElementById("visitor-total");
     const todayEl = document.getElementById("visitor-today");
-
     if (!totalEl || !todayEl) return;
 
     const parts = new Intl.DateTimeFormat("fr-CA", {
@@ -1958,58 +1957,34 @@ document.addEventListener("DOMContentLoaded", function() {
     const getPart = type => parts.find(part => part.type === type)?.value;
     const today = getPart("year") + "-" + getPart("month") + "-" + getPart("day");
 
-    const style = [
-        "#gcvc-for, #gcvc-by { display: none; }",
-        "#gcvc-views { color: inherit; font: inherit; font-weight: 850; }"
-    ].join("\\n");
+    const base = "https://formateuracd.goatcounter.com/counter/TOTAL.json";
 
-    let attempts = 0;
-    const maxAttempts = 100;
+    async function readCount(url) {
+        const response = await fetch(url, { cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        if (typeof data.count !== "string" && typeof data.count !== "number") {
+            throw new Error("Réponse GoatCounter invalide");
+        }
+        return data.count;
+    }
 
-    function displayUnavailable() {
-        totalEl.textContent = "Indisponible";
-        todayEl.textContent = "Indisponible";
-        totalEl.title = "Le service de statistiques GoatCounter ne répond pas.";
+    try {
+        const todayUrl = base + "?start=" + encodeURIComponent(today) +
+            "&end=" + encodeURIComponent(today);
+        const [total, daily] = await Promise.all([
+            readCount(base),
+            readCount(todayUrl)
+        ]);
+        totalEl.textContent = total;
+        todayEl.textContent = daily;
+    } catch (error) {
+        console.error("Erreur de lecture des compteurs GoatCounter :", error);
+        totalEl.textContent = "Erreur";
+        todayEl.textContent = "Erreur";
+        totalEl.title = "Impossible de récupérer les statistiques GoatCounter. Consulte la console du navigateur.";
         todayEl.title = totalEl.title;
     }
-
-    function loadVisitorCounts() {
-        if (!window.goatcounter || typeof window.goatcounter.visit_count !== "function") {
-            attempts += 1;
-            if (attempts >= maxAttempts) {
-                clearInterval(waitForGoatCounter);
-                displayUnavailable();
-            }
-            return;
-        }
-
-        clearInterval(waitForGoatCounter);
-
-        try {
-            window.goatcounter.visit_count({
-                append: "#visitor-total",
-                path: "TOTAL",
-                no_branding: true,
-                style: style
-            });
-
-            window.goatcounter.visit_count({
-                append: "#visitor-today",
-                path: "TOTAL",
-                start: today,
-                end: today,
-                no_branding: true,
-                style: style
-            });
-        } catch (error) {
-            console.error("Erreur lors du chargement des compteurs GoatCounter :", error);
-            displayUnavailable();
-        }
-    }
-
-    // count.js est chargé de façon asynchrone : on attend son initialisation.
-    const waitForGoatCounter = setInterval(loadVisitorCounts, 100);
-    loadVisitorCounts();
 })();
 </script>
 </body>
