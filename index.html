@@ -1630,8 +1630,15 @@ function normalizeAgriText(value) {
 
 function isRelevantFrenchFieldArticle(item) {
   const title = normalizeAgriText(item.title || "");
-  const text = normalizeAgriText([item.title, item.description, item.content].filter(Boolean).join(" "));
+  const description = normalizeAgriText(item.description || "");
+  const content = normalizeAgriText(item.content || "");
+  const text = [title, description, content].join(" ");
   const hasBiocontrolTopic = /biocontrole|lutte biologique|auxiliaires? des cultures|macro organismes|micro organismes/.test(text);
+
+  // Écarte les contenus explicitement signalés comme payants ou réservés aux abonnés.
+  // On vérifie surtout le titre et le descriptif du flux pour éviter les faux positifs
+  // dus à une mention incidente de l'abonnement dans le corps d'un article.
+  const paywallNotice = /reserve aux abonnes|reserv[eé] aux abonnes|abonne(?:ment|z-vous)|article payant|contenu payant|acces payant|subscriber only|premium content|pour les abonnes|abonnees uniquement/.test(title + " " + description);
 
   // INRAE reste limité au biocontrôle. Pour les autres flux, on cherche les sujets
   // agronomiques dans l'ensemble du contenu, mais les exclusions portent sur le titre
@@ -1642,7 +1649,7 @@ function isRelevantFrenchFieldArticle(item) {
   const titleIsClearlyForeign = foreignCountryTopics.test(title)
     && !/france|francais|francaise|bretagne|normandie|pays de la loire|nouvelle aquitaine|occitanie|grand est|hauts de france/.test(title);
 
-  return matchesEditorialScope && !titleIsExcluded && !titleIsClearlyForeign;
+  return matchesEditorialScope && !titleIsExcluded && !titleIsClearlyForeign && !paywallNotice;
 }
 
 function escapeWatchHtml(value) {
