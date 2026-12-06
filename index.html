@@ -1629,13 +1629,20 @@ function normalizeAgriText(value) {
 }
 
 function isRelevantFrenchFieldArticle(item) {
+  const title = normalizeAgriText(item.title || "");
   const text = normalizeAgriText([item.title, item.description, item.content].filter(Boolean).join(" "));
-  const isBiocontrolFeed = item.topic === "biocontrole";
   const hasBiocontrolTopic = /biocontrole|lutte biologique|auxiliaires? des cultures|macro organismes|micro organismes/.test(text);
+
+  // INRAE reste limité au biocontrôle. Pour les autres flux, on cherche les sujets
+  // agronomiques dans l'ensemble du contenu, mais les exclusions portent sur le titre
+  // afin qu'une simple mention d'un prix, d'une loi ou d'un pays ne fasse pas disparaître
+  // un article technique pertinent.
   const matchesEditorialScope = item.strictTopic ? hasBiocontrolTopic : plantProductionTerms.test(text);
-  return matchesEditorialScope
-    && !excludedTopics.test(text)
-    && !foreignCountryTopics.test(text);
+  const titleIsExcluded = excludedTopics.test(title);
+  const titleIsClearlyForeign = foreignCountryTopics.test(title)
+    && !/france|francais|francaise|bretagne|normandie|pays de la loire|nouvelle aquitaine|occitanie|grand est|hauts de france/.test(title);
+
+  return matchesEditorialScope && !titleIsExcluded && !titleIsClearlyForeign;
 }
 
 function escapeWatchHtml(value) {
