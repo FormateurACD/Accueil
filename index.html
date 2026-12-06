@@ -1696,20 +1696,8 @@ async function loadAgriWatch() {
     return '<article class="agri-watch-item"><a href="' + escapeWatchHtml(item.link) + '" target="_blank" rel="noopener noreferrer">' +
       escapeWatchHtml(item.title) + '</a><span class="agri-watch-meta">' + escapeWatchHtml(dateText) +
       '</span><span class="agri-watch-source">' + escapeWatchHtml(item.source) + '</span></article>';
-  }).join("") + `
-    <div class="agri-watch-item" style="border-top:1px solid rgba(128,128,128,.25);margin-top:10px;padding-top:9px">
-      <strong>Ressources techniques à consulter</strong>
-    </div>
-    <div class="agri-watch-item">
-      <a href="https://www.agrifind.fr/alertes/" target="_blank" rel="noopener noreferrer">Agrifind — fiches gratuites maladies, ravageurs et pratiques agronomiques ↗</a>
-    </div>
-    <div class="agri-watch-item">
-      <a href="https://geco.ecophytopic.fr/" target="_blank" rel="noopener noreferrer">GECO — fiches techniques et retours d’expérience en agroécologie ↗</a>
-    </div>
-    <div class="agri-watch-item">
-      <a href="https://www.gip-lia.fr/ressources/" target="_blank" rel="noopener noreferrer">GIP LIA — essais couverts végétaux et fonctionnement des sols ↗</a>
-    </div>`;
-}
+  }).join("");
+}}
 
 function syncAgriWatchHeight() {
     const acdWatch = document.querySelector(".acd-watch");
