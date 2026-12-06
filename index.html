@@ -1611,7 +1611,10 @@ const agriWatchFeeds = [
   {name:"Terre-net — actualités agricoles",url:"https://www.terre-net.fr/rss/"},
   {name:"BSV Grandes cultures — Chambre d’agriculture / FREDON Bretagne",url:"https://fredon-bretagne.com/category/bsv-grandes-cultures/feed/"},
   {name:"EcophytoPIC — protection intégrée des cultures",url:"https://ecophytopic.fr/rss/tr"},
-  {name:"Chambres d’agriculture de Bretagne — actualités",url:"https://www.transmission-en-agriculture.com/ca1/conf.nsf/All/GABARITTRANS/$File/TRANSRSS.xml"}
+  {name:"Chambres d’agriculture de Bretagne — actualités",url:"https://www.transmission-en-agriculture.com/ca1/conf.nsf/All/GABARITTRANS/$File/TRANSRSS.xml"},
+  {name:"FNAMS — actualités et techniques des cultures porte-graine",url:"https://www.fnams.fr/feed/"},
+  {name:"Terres Inovia — actualités techniques des oléoprotéagineux",url:"https://www.terresinovia.fr/fr/actualites?format=rss"},
+  {name:"INRAE — biocontrôle et agroécologie",url:"https://www.inrae.fr/rss.xml",topic:"biocontrole"}
 ];
 
 const plantProductionTerms = /\b(bl[eé]s?|orge|avoine|triticale|ma[iï]s|sorgho|colza|tournesol|pois|f[eè]verole|soja|prot[eé]agineux|c[eé]r[eé]ales?|grandes cultures|cultures? interm[eé]diaires|couverts? v[eé]g[eé]taux|prairies?|fourrages?|pommes? de terre|betteraves?|lin|chanvre|vigne|viticulture|arboriculture|mara[iî]chage|l[eé]gumes?|fruits?|semis|semences?|vari[eé]t[eé]s?|d[eé]sherbage|adventices?|phytosanitaires?|fongicides?|herbicides?|insecticides?|ravageurs?|maladies? des plantes|fertilisation|azote|engrais|irrigation|rendement|r[eé]colte|rotation|assolement|travail du sol|agronomie|sols? agricoles?|biocontr[oô]le|agro[eé]cologie|agriculture biologique|production v[eé]g[eé]tale)\b/i;
@@ -1628,7 +1631,9 @@ function normalizeAgriText(value) {
 
 function isRelevantFrenchFieldArticle(item) {
   const text = normalizeAgriText([item.title, item.description, item.content].filter(Boolean).join(" "));
-  return plantProductionTerms.test(text)
+  const isBiocontrolFeed = item.topic === "biocontrole";
+  const hasBiocontrolTopic = /biocontrole|lutte biologique|auxiliaires? des cultures|macro organismes|micro organismes/.test(text);
+  return (plantProductionTerms.test(text) || (isBiocontrolFeed && hasBiocontrolTopic))
     && !excludedTopics.test(text)
     && !foreignCountryTopics.test(text);
 }
@@ -1653,7 +1658,8 @@ async function loadAgriWatch() {
       content: item.content || "",
       link: item.link,
       date: item.pubDate,
-      source: feed.name
+      source: feed.name,
+      topic: feed.topic || ""
     }));
   });
   const results = await Promise.allSettled(requests);
